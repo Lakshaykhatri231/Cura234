@@ -14,7 +14,7 @@ Documentation and admin work eat an estimated **20–30% of a clinician's workin
 
 ## What Cura does
 
-- **Live consultation notes.** The doctor speaks with the patient in English, Hindi or Hinglish. Cura transcribes live and fills in an OPD case paper: chief complaint, symptoms, history, examination, diagnosis as stated, plan and follow-up. "Bukhar teen din se hai, body ache, no cough" becomes *"Fever for 3 days, myalgia, no cough."*
+- **Live consultation notes.** The doctor speaks with the patient in English, Hindi or Hinglish. Cura transcribes live and fills in a structured note: chief complaint, symptoms, history, examination, diagnosis as stated, plan and follow-up. "Bukhar teen din se hai, body ache, no cough" becomes *"Fever for 3 days, myalgia, no cough."*
 - **Every line traceable.** Each line of the note shows which transcript line it came from. A line with no source is left out.
 - **Prescription drafts with a safety net.** Only medicines the doctor explicitly dictates are drafted. Cura reads every drug and dose back and saves it only after "Haan". It never silently substitutes a sound-alike drug: *"Did you say Losar or Lasix?"*
 - **History by voice.** *"How has BP changed over six months?"* → *"BP rose from 128/82 in May to 142/90 in October. Chart on screen."*, with dates and source reports. Answers are computed from saved records, never generated.
@@ -33,7 +33,7 @@ docker compose up --build
 
 Open **http://localhost:3000** in **Chrome or Edge** and allow microphone access.
 
-The app starts and works **without a `.env` file or any API keys**. Notes are then structured by Cura's built-in simulated model, and the header shows "Simulated model, key not set". To use a real LLM, copy `.env.example` to `.env`, fill in the values and restart.
+The app starts and works **without a `.env` file or any API keys**. Notes are then structured by Cura's built-in simulated model (a deterministic rule parser), and the dashboard shows "LLM key not set". To use a real LLM, copy `.env.example` to `.env`, fill in the values and restart.
 
 ### Local development
 
@@ -54,44 +54,59 @@ All optional. Every variable is listed in [`.env.example`](.env.example).
 | `LLM_BASE_URL` | Base URL of that endpoint | `https://openrouter.ai/api/v1` |
 | `LLM_MODEL` | Model id on that endpoint | `meta-llama/llama-3.3-70b-instruct:free` |
 
-## Try the main flow (about 2 minutes)
+## Try the main flow (about 3 minutes)
 
-Tap the mic and speak, or type the same words in the box next to it. Typed words take exactly the same path as spoken ones.
+**Fastest way:** sign in as Dr. Ananya Rao (any 4-digit PIN), then press **Play guided demo** on the dashboard. Demo mode plays the script below through the *same* pipeline as live speech; press the **Say: "…"** button (or the → key) for each line, or **Auto-play**. No microphone is needed.
 
-1. **"Hey Cura, open Ramesh Sharma"** → *"Two patients named Ramesh Sharma. Age or patient ID?"* → **"54"** → *"Ramesh Sharma, 54, male. Correct?"* → **"Haan"**
+**Live voice:** tap the mic and speak, or type the same words in the box next to it. Typed words take exactly the same path as spoken ones.
+
+Act 1, doctor:
+
+1. **"Hey Cura, open Ramesh Sharma"** → *"Two patients named Ramesh Sharma. Age or patient ID?"* → **"Fifty-four"** → *"Ramesh Sharma, 54, male. Correct?"* → **"Haan"**
 2. **"Start consultation"** → *"Consultation started. I'm listening."*
-3. Speak the consultation, for example:
-   - "Doctor sahab, mujhe bukhar teen din se hai, body ache, no cough"
-   - "BP 142 over 90 hai, chest clear"
-   - "Ye viral fever lag raha hai"
-   - "Patient ko Dolo 650 TDS dena hai paanch din"
-   - "Losar 50 once daily continue kijiye"
-   - "CBC karwa lijiye, aaram kijiye aur paanch din baad dikhaiye"
-4. **"Cura, end consultation"** → *"Notes ready. Two medicines drafted. Review now?"* → **"Haan"**
-5. Cura reads back each medicine. **"Haan"** saves it. For Losar it first asks *"Did you say Losar or Lasix?"*
-6. **"Change dose to 25 mg"** → read back again → **"Haan"**. **"Undo"** reverses the last edit.
-7. **"Approve"** → the record is stamped, locked and logged.
-8. **"How has BP changed over six months?"** → spoken answer, chart and source table.
-9. Switch to **Nurse**, say **"next patient"**, then **"Record BP 130 over 85, temperature 99, pulse 82"** → **"Haan"**.
+3. Speak the consultation:
+   - "Doctor sahab, bukhar teen din se hai, body ache bhi hai." → *Fever · 3 days, Myalgia*
+   - "Nahi, cough nahi hai." → *Cough · absent*
+   - "Actually paanch din ho gaye bukhar ko." → the duration changes to 5 days and keeps a "was 3 days" tag
+   - "Sister, bed twelve ka platelet report aaya?" → labelled *Side conversation*, kept out of the note
+   - "Temperature 101. Throat congested, chest clear." / "Impression: viral fever with acute pharyngitis."
+   - "Dolo 650 TDS for three days. Augmentin 625 BD for five days." / "CBC karwa lijiye. Review after five days."
+4. **"End consultation"** → *"Notes ready. Two medicines drafted. Review now?"* → **"Haan"**
+5. **"Change Augmentin dose to 500 mg"** → *"Augmentin 500 mg, twice daily, five days. Confirm?"* → **"Haan"** → *"Saved."* → **"Undo"** → *"Undone: dose change."*
+6. **"Add Losar 50 once daily"** → *"Did you say Losar or Lasix?"* → **"Losar"** → read-back → **"Haan"**
+7. **"Approve prescription"** → *"Approve 3 medicines for Ramesh Sharma? Say Haan."* → **"Haan"** → the record locks. **"Read in Hindi"** reads the patient instructions.
+8. **"How has BP changed over six months?"** → *"BP rose from 128/82 in May to 142/90 in October. Chart on screen."* **"Any ECG?"** → *"Not found in records."*
 
-During a consultation, commands start with "Cura" so that normal speech is never mistaken for a command.
+Act 2, nurse (Settings → Switch role):
+
+9. **"Hey Cura, open bed twelve"** → **"Haan"**
+10. **"Record BP 130 over 85, temperature 99, pulse 82"** → read-back. Stay silent for 10 seconds: nothing is saved and the item moves to **Awaiting confirmation**. **"What's pending?"** → **"Haan"** → *"Saved."*
+11. **"Approve prescription"** → *"Only a doctor can approve prescriptions."*
+12. Dev panel (Ctrl+. or five taps on the logo) → **Simulate offline** → **"Record SpO2 96"** → **"Haan"** → *"You're offline. Saving on this device."* Go back online: the simulated server reports a conflict, **Keep both as separate entries**, then open the **Audit log**.
+
+During a consultation, commands start with "Cura" ("Cura, pause") so that normal speech is never mistaken for a command. "End consultation" also works on its own.
+
+Keyboard on a PC: Space talk · Enter confirm · Esc cancel · Ctrl+Z undo · / type · Ctrl+. dev panel.
 
 ## Safety principles
 
-- Cura **never diagnoses, prescribes or invents**. Notes contain only what was said, and every line carries its source.
-- **No medicine, dose or vital is saved without a read-back and confirmation.** Unanswered confirmations stay unsaved; after 10 seconds the screen shows "Awaiting confirmation".
-- Sound-alike drugs (Losar/Lasix, metformin/metoprolol) always produce a question. Missing doses, unusual strengths, missing units and recorded allergies are flagged.
-- A model's output never reaches a record directly. A fixed safety layer checks it first, and it is the same whether the LLM or the simulated model wrote the draft.
+- Cura **never diagnoses, prescribes or invents**. Notes contain only what was said, and every field shows the transcript lines it came from. The diagnosis is "as stated" or "Not stated".
+- **A model's output never reaches a record directly.** A grounding validator drops any item that does not cite a real line of this consultation, or that the cited line does not support, and lists it under "Unclear". It is the same code whether the LLM or the simulated model wrote the draft, and it has an adversarial unit test.
+- **No medicine, dose or vital is saved without a read-back and confirmation.** After 10 seconds of silence the item stays unsaved and moves to "Awaiting confirmation". Cura never confirms on a timeout.
+- Sound-alike drugs (Losar/Lasix, metformin/metoprolol) always produce a question, whatever the patient's history says. Decimal doses, mcg vs mg, a missing unit and a missing frequency block approval until confirmed.
+- A medicine dictated twice with different doses keeps the first value and waits for the doctor to decide.
 - Side conversations are labelled and kept out of the patient's notes.
-- Approved records are read-only without clinician authorisation, and every action is audit-logged.
+- Only doctors can approve, by voice or by touch. Approved records are locked; a change creates version 2. Every action goes to the audit log with voice/touch and old → new values.
 
 ## Screens
 
-1. **Today's OPD**: today's patients, search, latest BP, alerts
-2. **Live consultation**: transcript on the left, case paper filling in on the right
-3. **Review and approve**: medicines, doses, safety flags, read-back, approval stamp, print
-4. **Patient history**: trend charts with sources, visit timeline
-5. **Nurse observations** and **audit log**
+1. **Today's patients**: OPD queue for the doctor, ward list with "vitals due" timers for the nurse
+2. **Live consultation**: transcript on the left (speaker labels, low-confidence words in amber), draft note building on the right
+3. **Review and approve**: the prescription, what still needs a decision, read-back, approval lock, print (A5)
+4. **Patient history**: spoken answer with sources, trend charts, timeline with Hindi notes
+5. **Nurse observations**, **audit log**, **settings** and a **dev panel** that lists what is real and what is simulated
+
+Design: see [DESIGN.md](DESIGN.md) and [PRODUCT.md](PRODUCT.md).
 
 ## Tech stack
 
@@ -107,12 +122,17 @@ During a consultation, commands start with "Cura" so that normal speech is never
 | Demo data | 5 mock patients, 6 months of English + Hindi records |
 | Run | Docker Compose, one container, port 3000 |
 
-## Known limits of this prototype
+## Honesty notes: what is real and what is simulated
 
-- Speech recognition needs Chrome or Edge and an internet connection, and the audio is processed by the browser vendor's speech service. Other browsers can use the typed box.
-- The browser recogniser cannot tell speakers apart. Doctor / Patient labels are a best guess; tap a label to correct it.
-- Data lives in this browser only. Accounts, multi-device sync and server storage are planned for the next round.
-- Free LLM tiers are rate-limited. If the LLM call fails, Cura falls back to the simulated model and says so.
+The dev panel (Ctrl+.) shows the full table. In short:
+
+- **Real:** live speech-to-text and spoken replies (browser APIs), the command grammar, number/unit/Hinglish normalisation, the grounding validator and medicine safety layer, read-back confirmation with the 10 s rule, IndexedDB storage, undo, audit log, printing.
+- **Real with a fallback:** note structuring uses an LLM when a key is set; otherwise, or if the call fails or takes over 6 s, the deterministic rule parser.
+- **Simulated:** the "Hey Cura" wake word (matched in the transcript), speaker labels (scripted in Demo mode, a heuristic in live mode: tap a label to fix it), per-word confidence (the browser gives one number per result at most), the sync server and its one seeded conflict, sign-in (any PIN).
+- Speech recognition uses the browser's Web Speech API (Google's recogniser in Chrome), needs Chrome or Edge and internet, and sends audio to that service. Production would use an on-device or self-hosted Indic ASR with medical vocabulary.
+- All patients are synthetic. Data lives in this browser only. Production needs ABDM/ABHA integration, DPDP Act 2023 compliance, consent capture for recording, and clinical validation.
+- Cura documents. It does not make clinical decisions.
+- Not built yet: storing audio while offline, Tamil/Telugu/Bengali/Marathi (shown as "Coming soon"), menus in Hindi (Cura's replies are in English, Hinglish and Hindi; menus are English).
 
 ## Target impact (3-month pilot)
 

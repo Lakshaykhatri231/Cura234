@@ -186,7 +186,7 @@ To keep three sessions from editing the same files, split the work by **area**. 
 | Area | Owner | Covers |
 |---|---|---|
 | **A: Voice engine** (`src/voice/`, `src/components/MicDock.tsx`, `src/app/nurse/`, `src/lib/vitals/`) | _TBD_ | Speech recognition wrapper, wake word, chime, SpeechSynthesis replies, command grammar (Hinglish yes/no, undo, pause...), confirmation with 10 s timeout, medical vocabulary + sound-alike list, mic button, live transcript component, nurse screen (vitals parsing + read-back) |
-| **B: Consultation + prescription** (`src/app/consult/`, `src/app/review/`, `src/app/api/`, `src/lib/llm/`, `src/lib/safety/`, `src/components/CasePaper.tsx`, `TranscriptTape.tsx`) | _TBD_ | Live consultation screen, transcript → LLM → structured note, prescription draft, medicine safety flags, voice edits + read-back, approval flow, print view |
+| **B: Consultation + prescription** (`src/app/consult/`, `src/app/review/`, `src/app/api/`, `src/lib/llm/`, `src/lib/safety/`, `src/components/NotePane.tsx`, `TranscriptTape.tsx`) | _TBD_ | Live consultation screen, transcript → LLM → structured note, prescription draft, medicine safety flags, voice edits + read-back, approval flow, print view |
 | **C: Data + dashboard + history** (`src/lib/db/`, `src/lib/history/`, `src/data/`, `src/app/page.tsx`, `src/app/patients/`, `src/app/audit/`) | _TBD_ | Dexie schema, mock patient JSON, dashboard, patient history timeline, trend charts, history Q&A by voice, audit log, roles (doctor/nurse), offline + sync queue + badges, PWA setup |
 
 - Work inside your own area's files. If you must change another area's file, keep the change **minimal**, commit it **separately** with a clear message, and push it **immediately**.
@@ -213,7 +213,7 @@ Build against agreed contracts (shared types, the voice hook API, DB tables) rat
 - Path alias `@/` → `src/`.
 - One screen per route folder in `src/app/` (`page.tsx`, with `"use client"` because every screen uses the mic and IndexedDB). Server routes in `src/app/api/`. Reusable UI goes in `src/components/`, voice code in `src/voice/`, data/LLM/safety in `src/lib/`, demo data and the drug list in `src/data/`, types in `src/types/`.
 - Keep parsing and safety logic as **pure functions** (no React, no browser APIs) so they can be unit-tested; add a case to `src/lib/cura.test.ts` when you change one.
-- Design tokens (colours, fonts) live in `src/app/globals.css`. Colour carries meaning: blue ink = written by Cura from speech, green = confirmed and saved, amber = low confidence or awaiting an answer, red = safety flag. Don't use them decoratively.
+- Design tokens (colours, fonts) live in `src/app/globals.css`. Colour carries meaning: indigo accent = the mic and the primary action, green = confirmed and saved, amber = low confidence or awaiting an answer, red = safety flag. Don't use them decoratively, and always pair them with an icon or text. Read `DESIGN.md` (look and feel) and `PRODUCT.md` (who it is for) before changing UI.
 - UI copy: short, plain, bilingual where it matters. Cura's spoken replies stay under ~12 words.
 - Mobile-first layout. It has to work on a phone held in one hand and on a clinic PC.
 - Accessibility: buttons have labels, live regions for transcript and replies, visible focus, large touch targets (the mic is at least 64 px).
