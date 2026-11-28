@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 import { formatDate } from "@/lib/text";
 import { reviewMedicine } from "@/voice/engine";
 import { useSession } from "@/voice/session";
@@ -32,11 +33,13 @@ export function CasePaper({ patient, enc }: { patient: Patient; enc: Encounter |
 
   // Bring the medicine Cura is asking about into view.
   useEffect(() => {
-    if (focusMedId) document.getElementById(`med-${focusMedId}`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (focusMedId) document.getElementById(`med-${focusMedId}`)?.scrollIntoView({ block: "center", behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }, [focusMedId]);
 
   const approved = enc?.status === "approved";
   const reviewing = enc?.status === "review";
+  // Lines "ink in" only while Cura is writing them live, not when a finished record is opened.
+  const writing = Boolean(enc) && !approved && !reviewing;
   const medicines = (enc?.medicines ?? []).filter((m) => (approved ? m.status === "confirmed" : true));
   const show = (sources: number[]) => set({ highlight: sources });
   const isShown = (sources: number[]) => sources.length > 0 && sources.every((i) => highlight.includes(i)) && highlight.length === sources.length;
@@ -73,7 +76,7 @@ export function CasePaper({ patient, enc }: { patient: Patient; enc: Encounter |
                     type="button"
                     onClick={() => show(item.sources)}
                     title={`From transcript line ${item.sources.map((s) => s + 1).join(", ")}`}
-                    className={`mr-1 block rounded px-1 text-left text-[1.05rem] font-medium text-ink hover:bg-ink-soft ${isShown(item.sources) ? "bg-ink-soft" : ""}`}
+                    className={`press-tint mr-1 block rounded px-1 text-left text-[1.05rem] font-medium text-ink hover:bg-ink-soft ${isShown(item.sources) ? "bg-ink-soft" : ""} ${writing ? "ink-in" : ""} ${item.changedFrom && writing ? "flash-amber" : ""}`}
                   >
                     {item.text}
                     <sup className="ml-1 text-xs font-normal text-muted">{item.sources.map((s) => s + 1).join(",")}</sup>
@@ -108,11 +111,11 @@ export function CasePaper({ patient, enc }: { patient: Patient; enc: Encounter |
                 key={m.id}
                 id={`med-${m.id}`}
                 data-testid={`medicine-${m.name}`}
-                className={`grid grid-cols-[1.6rem_1fr_auto] items-start gap-x-2 border-b border-rule py-2.5 ${focusMedId === m.id ? "bg-amber-soft" : ""} ${removed ? "opacity-55" : ""}`}
+                className={`grid grid-cols-[1.6rem_1fr_auto] items-start gap-x-2 border-b border-rule py-2.5 transition-[background-color,opacity] duration-300 ease-out ${focusMedId === m.id ? "bg-amber-soft" : ""} ${removed ? "opacity-55" : ""} ${writing ? "ink-in" : ""}`}
               >
                 <span className="pt-0.5 text-muted tabular-nums">{i + 1}.</span>
                 <div>
-                  <button type="button" onClick={() => show(m.sources)} className={`text-left text-lg font-semibold text-ink ${removed ? "line-through" : ""}`}>
+                  <button type="button" onClick={() => show(m.sources)} className={`press-tint rounded text-left text-lg font-semibold text-ink ${removed ? "line-through" : ""}`}>
                     {m.name}
                     {m.dose !== undefined && ` ${m.dose}${m.unit ? ` ${m.unit}` : ""}`}
                     <sup className="ml-1 text-xs font-normal text-muted">{m.sources.map((s) => s + 1).join(",")}</sup>
@@ -135,7 +138,7 @@ export function CasePaper({ patient, enc }: { patient: Patient; enc: Encounter |
                   {removed ? (
                     <span className="text-muted">Not saved</span>
                   ) : confirmed ? (
-                    <span className="font-semibold text-register">Confirmed</span>
+                    <span className={`font-semibold text-register ${reviewing ? "settle-in" : ""}`}>Confirmed</span>
                   ) : (
                     <>
                       <span className="block font-semibold text-amber">Not confirmed</span>

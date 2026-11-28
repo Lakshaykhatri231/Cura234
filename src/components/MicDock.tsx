@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { answerChoice, answerNo, answerYes, handleUtterance, toggleMic } from "@/voice/engine";
 import { STATUS_LABELS, useSession, voiceStatus, type VoiceStatus } from "@/voice/session";
 
@@ -30,6 +30,11 @@ export function MicDock() {
   const status = voiceStatus(s);
   const tone = TONE[status];
 
+  // Saving is the moment that matters most: a short tick on phones, on the same frame the dock turns green.
+  useEffect(() => {
+    if (s.savedFlash && window.matchMedia("(pointer: coarse)").matches) navigator.vibrate?.(12);
+  }, [s.savedFlash]);
+
   function submit(e: FormEvent) {
     e.preventDefault();
     const text = typed.trim();
@@ -40,14 +45,14 @@ export function MicDock() {
   }
 
   return (
-    <div className="no-print fixed inset-x-0 bottom-0 z-20 border-t border-rule bg-sheet shadow-[0_-8px_24px_-18px_rgb(29_37_48/0.5)]">
+    <div className="no-print dock-material fixed inset-x-0 bottom-0 z-20 border-t border-rule shadow-[0_-8px_24px_-18px_rgb(29_37_48/0.5)]">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 sm:gap-x-5 sm:py-3">
         <button
           type="button"
           onClick={toggleMic}
           aria-pressed={s.micOn}
           aria-label={s.micOn ? "Turn microphone off" : "Turn microphone on"}
-          className={`grid h-16 w-16 shrink-0 sm:h-[72px] sm:w-[72px] place-items-center rounded-full border-2 transition-colors ${tone.mic}`}
+          className={`mic-press grid h-16 w-16 shrink-0 sm:h-[72px] sm:w-[72px] place-items-center rounded-full border-2 ${tone.mic}`}
         >
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <rect x="9" y="3" width="6" height="11" rx="3" />
@@ -57,20 +62,23 @@ export function MicDock() {
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-3">
-            <span className={`display text-2xl font-semibold ${tone.text}`} data-testid="voice-status">
+            <span key={status} className={`display fade-in text-2xl font-semibold ${tone.text}`} data-testid="voice-status">
               {STATUS_LABELS[status]}
             </span>
-            {status === "awaiting" && <span className="text-sm text-amber">Not saved until you answer.</span>}
+            {status === "awaiting" && <span className="fade-in text-sm text-amber">Not saved until you answer.</span>}
             {s.interim && <span className="truncate text-muted italic">{s.interim}</span>}
           </div>
 
           {/* Cura's reply: read out by screen readers as it changes. */}
           <p aria-live="polite" className="mt-0.5 text-[1.05rem] font-medium text-graphite" data-testid="cura-reply">
-            {s.error ?? s.reply?.text ?? hint({ hasPatient: Boolean(s.patient), consulting: s.consulting, encStatus: s.enc?.status, role: s.role })}
+            {/* The live region stays mounted so it is announced; only the words inside re-mount and fade in. */}
+            <span key={s.error ?? s.reply?.text ?? "hint"} className="fade-in">
+              {s.error ?? s.reply?.text ?? hint({ hasPatient: Boolean(s.patient), consulting: s.consulting, encStatus: s.enc?.status, role: s.role })}
+            </span>
           </p>
 
           {s.pending ? (
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div key={s.pending.prompt} className="rise-in mt-2 flex flex-wrap gap-2">
               {s.pending.kind === "yesno" && (
                 <>
                   <button type="button" onClick={() => void answerYes("tap")} className="rounded bg-register px-5 py-2.5 font-semibold text-white">

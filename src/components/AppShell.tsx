@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { useSlidingThumb } from "@/components/SlidingThumb";
 import { ensureSeeded } from "@/lib/db/dexie";
 import { loadStatus, setLang, setNavigator } from "@/voice/engine";
 import { useSession } from "@/voice/session";
@@ -38,21 +39,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link href="/" className="display text-[1.7rem] font-bold text-ink" aria-label="Cura, today's patients">
             Cura
           </Link>
-          <nav aria-label="Screens" className="flex gap-1">
-            {NAV.map((n) => {
-              const active = n.href === "/" ? pathname === "/" : pathname.startsWith(n.href);
-              return (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`rounded px-2.5 py-1.5 text-sm ${active ? "bg-ink text-white" : "text-graphite hover:bg-ink-soft"}`}
-                >
-                  {n.label}
-                </Link>
-              );
-            })}
-          </nav>
+          <Nav pathname={pathname} />
 
           <div className="ml-auto flex flex-wrap items-center gap-3 text-sm">
             {model && (
@@ -98,6 +85,32 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
+/** The active-screen marker slides between links on navigation, so you see where you went from. */
+function Nav({ pathname }: { pathname: string }) {
+  const ref = useRef<HTMLElement>(null);
+  const activeHref = NAV.find((n) => (n.href === "/" ? pathname === "/" : pathname.startsWith(n.href)))?.href ?? null;
+  const thumb = useSlidingThumb(ref, activeHref);
+  return (
+    <nav ref={ref} aria-label="Screens" className="relative flex gap-1">
+      <span ref={thumb} aria-hidden="true" className="thumb rounded bg-ink" />
+      {NAV.map((n) => {
+        const active = n.href === activeHref;
+        return (
+          <Link
+            key={n.href}
+            href={n.href}
+            aria-current={active ? "page" : undefined}
+            data-selected={active}
+            className={`pressable relative rounded px-2.5 py-1.5 text-sm ${active ? "text-white" : "text-graphite hover:bg-ink-soft"}`}
+          >
+            {n.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
 function Segmented({
   label,
   value,
@@ -109,15 +122,19 @@ function Segmented({
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const thumb = useSlidingThumb(ref, value);
   return (
-    <div role="group" aria-label={label} className="flex overflow-hidden rounded border border-rule">
+    <div ref={ref} role="group" aria-label={label} className="relative flex overflow-hidden rounded border border-rule bg-sheet">
+      <span ref={thumb} aria-hidden="true" className="thumb bg-graphite" />
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
           aria-pressed={value === o.value}
+          data-selected={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`px-2.5 py-1.5 ${value === o.value ? "bg-graphite text-white" : "bg-sheet hover:bg-ink-soft"}`}
+          className={`relative px-2.5 py-1.5 ${value === o.value ? "text-white" : "hover:bg-ink-soft"}`}
         >
           {o.label}
         </button>

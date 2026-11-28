@@ -1,6 +1,7 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
+import { useState } from "react";
 import { db } from "@/lib/db/dexie";
 import { formatDate, formatTime } from "@/lib/text";
 import { openPatientById } from "@/voice/engine";
@@ -24,6 +25,7 @@ function reading(v: VitalRecord): string {
 export default function NursePage() {
   const patient = useSession((s) => s.patient);
   const pending = useSession((s) => s.pending);
+  const [openedAt] = useState(() => Date.now());
   const patients = useLiveQuery(async () => (await db.patients.toArray()).filter((p) => p.todaySlot).sort((a, b) => a.todaySlot!.localeCompare(b.todaySlot!)), []);
   const rows = useLiveQuery(
     async () => (patient ? (await db.vitals.where("patientId").equals(patient.id).sortBy("date")).reverse().slice(0, 8) : []),
@@ -64,7 +66,7 @@ export default function NursePage() {
             <p className="mt-3 text-lg">
               Say: <span className="font-semibold text-ink">&ldquo;Record BP 130 over 85, temperature 99, pulse 82&rdquo;</span>
             </p>
-            {pending && <p className="mt-2 font-medium text-amber">Waiting for your answer. Nothing is saved yet.</p>}
+            {pending && <p className="rise-in mt-2 font-medium text-amber">Waiting for your answer. Nothing is saved yet.</p>}
 
             <table className="mt-4 w-full border-collapse text-left">
               <caption className="pb-1 text-left text-sm text-muted">Saved observations, newest first</caption>
@@ -77,7 +79,8 @@ export default function NursePage() {
               </thead>
               <tbody>
                 {(rows ?? []).map((v) => (
-                  <tr key={v.id} className="border-b border-rule" data-testid="vital-row">
+                  // A reading saved since this screen opened inks in, so the nurse sees exactly which row is new.
+                  <tr key={v.id} className={`border-b border-rule ${new Date(v.date).getTime() > openedAt ? "ink-in" : ""}`} data-testid="vital-row">
                     <td className="py-1.5 tabular-nums">
                       {formatDate(v.date)}, {formatTime(v.date)}
                     </td>

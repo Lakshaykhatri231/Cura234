@@ -60,7 +60,7 @@ export default function Dashboard() {
           const v = latest.get(p.id);
           return (
             <li key={p.id} className="border-b border-rule last:border-b-0">
-              <button type="button" onClick={() => void openPatientById(p.id)} className="grid w-full grid-cols-[3.5rem_1fr] gap-x-2 px-4 py-3 text-left">
+              <button type="button" onClick={() => void openPatientById(p.id)} className="press-tint grid w-full grid-cols-[3.5rem_1fr] gap-x-2 px-4 py-3 text-left">
                 <span className="display text-xl font-semibold tabular-nums">{p.todaySlot}</span>
                 <span>
                   <span className="block text-lg font-semibold">{p.name}</span>
@@ -102,11 +102,12 @@ export default function Dashboard() {
                 <tr
                   key={p.id}
                   onClick={() => void openPatientById(p.id)}
+                  data-press
                   className={`cursor-pointer border-b border-rule align-top hover:bg-ink-soft ${current?.id === p.id ? "bg-ink-soft" : ""}`}
                 >
                   <td className="display px-4 py-3 text-xl font-semibold tabular-nums">{p.todaySlot}</td>
                   <td className="px-2 py-3">
-                    <button type="button" className="text-left text-lg font-semibold text-graphite underline decoration-rule underline-offset-4">
+                    <button type="button" className="press-tint text-left text-lg font-semibold text-graphite underline decoration-rule underline-offset-4">
                       {p.name}
                     </button>
                     <div className="text-sm text-muted">

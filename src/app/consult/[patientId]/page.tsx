@@ -2,9 +2,10 @@
 
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CasePaper } from "@/components/CasePaper";
 import { PatientBrief } from "@/components/PatientBrief";
+import { SwipePanels } from "@/components/SwipePanels";
 import { TranscriptTape } from "@/components/TranscriptTape";
 import { ensureSeeded } from "@/lib/db/dexie";
 import { endConsultation, loadPatient, startConsultation } from "@/voice/engine";
@@ -19,6 +20,7 @@ export default function ConsultPage() {
   const role = useSession((s) => s.role);
   const [missing, setMissing] = useState(false);
   const [tab, setTab] = useState<"paper" | "transcript">("transcript");
+  const tabThumb = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     void ensureSeeded().then(() => loadPatient(patientId)).then((ok) => setMissing(!ok));
@@ -65,8 +67,10 @@ export default function ConsultPage() {
         </div>
       </div>
 
-      {/* Phones show one panel at a time; wider screens show both. */}
-      <div role="tablist" aria-label="Panel" className="no-print mt-4 flex overflow-hidden rounded border border-rule lg:hidden">
+      {/* Phones show one panel at a time and swipe between them; wider screens show both. */}
+      <div role="tablist" aria-label="Panel" className="no-print relative mt-4 flex overflow-hidden rounded border border-rule bg-sheet lg:hidden">
+        {/* Tracks the swipe 1:1, so the tab bar always shows where the panels are. */}
+        <span ref={tabThumb} aria-hidden="true" className="thumb w-1/2 bg-graphite" />
         {(["transcript", "paper"] as const).map((t) => (
           <button
             key={t}
@@ -74,15 +78,21 @@ export default function ConsultPage() {
             type="button"
             aria-selected={tab === t}
             onClick={() => setTab(t)}
-            className={`flex-1 px-3 py-2.5 font-medium ${tab === t ? "bg-graphite text-white" : "bg-sheet"}`}
+            className={`relative flex-1 px-3 py-2.5 font-medium ${tab === t ? "text-white" : ""}`}
           >
             {t === "transcript" ? (started ? "Transcript" : "Records") : "Case paper"}
           </button>
         ))}
       </div>
 
-      <div className="mt-4 grid items-start gap-5 lg:grid-cols-[2fr_3fr]">
-        <div className={tab === "transcript" ? "" : "hidden lg:block"}>
+      <SwipePanels
+        index={tab === "transcript" ? 0 : 1}
+        onIndexChange={(i) => setTab(i === 0 ? "transcript" : "paper")}
+        onProgress={(p) => {
+          if (tabThumb.current) tabThumb.current.style.transform = `translateX(${p * 100}%)`;
+        }}
+      >
+        <div>
           {started ? <TranscriptTape lines={mine!.transcript} live={consulting} readOnly={mine!.status === "approved"} /> : <PatientBrief patient={patient} />}
           {started && (mine!.changes?.length ?? 0) > 0 && (
             <div className="mt-3 border border-rule bg-paper px-4 py-2 text-sm">
@@ -97,10 +107,10 @@ export default function ConsultPage() {
             </div>
           )}
         </div>
-        <div className={tab === "paper" ? "" : "hidden lg:block"}>
+        <div>
           <CasePaper patient={patient} enc={mine} />
         </div>
-      </div>
+      </SwipePanels>
     </div>
   );
 }

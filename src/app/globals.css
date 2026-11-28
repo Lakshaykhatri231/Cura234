@@ -84,12 +84,138 @@ body {
   border-radius: 2px;
 }
 
+/* ---------------------------------------------------------------------------
+   Interaction feel. Rules of thumb used below:
+   - Feedback lands on press (pointer-down), not on release.
+   - Anything a person can redirect moves on a spring (src/lib/motion.ts).
+     CSS here is only for one-way moments: press states and things appearing.
+   - Entrances are short and rise a few px: they say "this is new", nothing more.
+   --------------------------------------------------------------------------- */
+
+:root {
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* No grey tap flash, no double-tap-zoom delay on controls. */
+a, button, [role="tab"], select, summary, tr[data-press] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Press: dips instantly on pointer-down (60 ms), settles back a little slower. */
+button:not(:disabled), .pressable {
+  transition: transform 180ms var(--ease-out), background-color 140ms var(--ease-out), color 140ms var(--ease-out),
+    border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+}
+button:not(:disabled):active, .pressable:active {
+  transform: scale(0.96);
+  transition-duration: 60ms;
+}
+/* Wide targets (rows, note lines) would swing too far if scaled: tint them instead. */
+button.press-tint:not(:disabled):active {
+  transform: none;
+  background-color: var(--color-ink-soft);
+}
+tr[data-press] {
+  transition: background-color 140ms var(--ease-out);
+}
+tr[data-press]:active {
+  background-color: color-mix(in srgb, var(--color-ink-soft), var(--color-ink) 8%);
+  transition-duration: 40ms;
+}
+/* The mic is the one big control; it gets a deeper press. */
+button.mic-press:not(:disabled):active {
+  transform: scale(0.9);
+}
+
+/* Sliding selection indicator (see SlidingThumb.tsx). Moved by a spring, not CSS.
+   In the components layer so utilities (w-1/2, rounded, bg-*) can still style it. */
+@layer components {
+  .thumb {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    pointer-events: none;
+    will-change: transform;
+  }
+}
+
+/* Something new arriving: ink appearing on the case paper, a line on the tape. */
+@keyframes ink-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes settle-in {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* A fact that changed mid-consultation glows amber once, then rests. */
+@keyframes flash-amber {
+  0%, 30% { background-color: var(--color-amber-soft); }
+  100% { background-color: transparent; }
+}
+.ink-in { animation: ink-in 240ms var(--ease-out) both; }
+.rise-in { animation: rise-in 260ms var(--ease-out) both; }
+.settle-in { display: inline-block; animation: settle-in 220ms var(--ease-out) both; }
+.fade-in { animation: fade-in 180ms var(--ease-out) both; }
+/* No fill-mode: once the glow ends, the line's own highlight/hover backgrounds apply again. */
+.flash-amber { animation: flash-amber 1.6s ease-out; }
+.page-enter { animation: rise-in 280ms var(--ease-out) both; }
+
+/* The mic dock floats over the page as a translucent layer: content scrolls under it. */
+.dock-material {
+  background: color-mix(in srgb, var(--color-sheet) 80%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .dock-material { background: var(--color-sheet); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .dock-material { background: var(--color-sheet); -webkit-backdrop-filter: none; backdrop-filter: none; border-top: 2px solid var(--color-graphite); }
+}
+
+/* Consultation panels: a swipeable pager on phones, the two-column grid from lg up. */
+.swipe-viewport { overflow-x: clip; }
+.swipe-track {
+  display: flex;
+  align-items: flex-start;
+  touch-action: pan-y;
+  will-change: transform;
+}
+.swipe-panel { flex: 0 0 100%; min-width: 0; }
+@media (min-width: 1024px) {
+  .swipe-viewport { overflow: visible; }
+  .swipe-track {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 1.25rem;
+    transform: none !important;
+    will-change: auto;
+  }
+  .swipe-panel { visibility: visible !important; height: auto !important; overflow: visible !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  /* Reduced motion keeps the feedback, without the movement: a quick cross-fade. */
+  .ink-in, .rise-in, .settle-in, .page-enter, .fade-in {
+    animation: fade-in 160ms ease-out both !important;
+  }
+  button:not(:disabled):active, .pressable:active { transform: none; }
 }
 
 /* Print: only the prescription sheet, no app chrome. */

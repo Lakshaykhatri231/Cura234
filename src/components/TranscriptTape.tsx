@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { DRUGS } from "@/data/drugs";
+import { prefersReducedMotion } from "@/lib/motion";
 import { setSpeaker } from "@/voice/engine";
 import { useSession } from "@/voice/session";
 import type { Speaker, TranscriptLine } from "@/types";
@@ -53,12 +54,13 @@ export function TranscriptTape({ lines, live, readOnly }: { lines: TranscriptLin
   const firstHighlight = highlight[0];
 
   useEffect(() => {
-    if (live) endRef.current?.scrollIntoView({ block: "nearest" });
+    // Follow the speaker smoothly; scrolling is interruptible, so a finger on the tape always wins.
+    if (live) endRef.current?.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }, [lines.length, interim, live]);
 
   useEffect(() => {
     if (firstHighlight !== undefined) {
-      document.getElementById(`line-${firstHighlight}`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+      document.getElementById(`line-${firstHighlight}`)?.scrollIntoView({ block: "center", behavior: prefersReducedMotion() ? "auto" : "smooth" });
     }
   }, [firstHighlight]);
 
@@ -76,7 +78,7 @@ export function TranscriptTape({ lines, live, readOnly }: { lines: TranscriptLin
             <li
               key={l.idx}
               id={`line-${l.idx}`}
-              className={`-mx-2 mb-1.5 grid grid-cols-[2.2rem_1fr] gap-x-2 rounded px-2 py-1 ${highlight.includes(l.idx) ? "bg-ink-soft" : ""}`}
+              className={`-mx-2 mb-1.5 grid grid-cols-[2.2rem_1fr] gap-x-2 rounded px-2 py-1 transition-colors duration-300 ease-out ${highlight.includes(l.idx) ? "bg-ink-soft" : ""} ${live ? "ink-in" : ""}`}
             >
               <span className="pt-0.5 text-right text-xs tabular-nums text-muted">{l.idx + 1}</span>
               <div>
