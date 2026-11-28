@@ -80,7 +80,7 @@ export interface Session {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  lang: "en", sttLang: "en-IN", script: "deva", wake: false, whisper: false, night: true,
+  lang: "en", sttLang: "en-IN", script: "deva", wake: false, whisper: false, night: false,
   demo: false, forceMock: false, simulateOffline: false, threshold: 0.8,
   showLineIds: true, showRaw: false, voiceKeyed: false, ttsVoice: "",
 };
@@ -130,6 +130,12 @@ export const useSession = create<Session>()(
     }),
     {
       name: "cura-session",
+      // v1: the light theme became the default (28 Nov redesign); older saved sessions switch once.
+      version: 1,
+      migrate: (state, version) => {
+        const st = state as { settings?: Partial<Settings> };
+        return (version < 1 && st.settings ? { ...st, settings: { ...st.settings, night: false } } : st) as Session;
+      },
       skipHydration: true,
       // Unconfirmed items survive a reload, still unsaved, still in the tray.
       partialize: (s) => ({ user: s.user, settings: s.settings, patientId: s.patientId, encounterId: s.encounterId, tray: s.tray, demoIndex: s.demoIndex }),
