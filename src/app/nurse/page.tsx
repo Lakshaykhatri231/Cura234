@@ -3,7 +3,7 @@
 // readings arriving by voice into a staging row, doses given, and observation notes.
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { AlertTriangle, Check } from "lucide-react";
+import { AlertTriangle, Check, Clock, Hourglass, Mic, NotebookPen } from "lucide-react";
 import type { VitalKind } from "@/types";
 import { db } from "@/lib/db/dexie";
 import { useSession } from "@/voice/session";
@@ -11,7 +11,7 @@ import { handleUtterance } from "@/voice/engine";
 import { WardList, dueText, useAllData } from "@/components/PatientLists";
 import { formatReading, rangeFlag } from "@/lib/vitals/parse";
 import { fmtDateTime, fmtTime, sexWord } from "@/lib/text";
-import { btn } from "@/components/ui";
+import { Avatar, btn } from "@/components/ui";
 
 const ORDER: VitalKind[] = ["BP", "Temp", "Pulse", "SpO2", "RR", "RBS", "Pain"];
 const FIELDS: { key: string; label: string; say: (v: string) => string; hint: string }[] = [
@@ -40,8 +40,9 @@ export default function Nurse() {
   if (!s.patientId || !patient) {
     return (
       <div>
-        <h1 className="mb-4 text-3xl font-semibold">Ward 3 patients</h1>
-        {all ? <WardList all={all} /> : <p className="text-ink-2">Loading ward…</p>}
+        <p className="label mb-1.5">{s.user?.unit ?? "Ward"}</p>
+        <h1 className="mb-5 text-3xl font-semibold md:text-4xl">Ward 3 patients</h1>
+        {all ? <WardList all={all} /> : <p className="label">Loading ward…</p>}
       </div>
     );
   }
@@ -64,45 +65,46 @@ export default function Nurse() {
   }
 
   return (
-    <div className="grid gap-x-10 gap-y-8 xl:grid-cols-[1.3fr_1fr]">
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-3xl font-semibold">
-              {patient.bed ? `Bed ${patient.bed} · ` : ""}
-              {patient.name}
-            </h1>
-            <p className="mono text-ink-2">
-              {patient.age} {sexWord(patient.sex)} · {patient.id}
-              {patient.ward ? ` · ${patient.ward}` : ""}
-            </p>
+    <div className="grid gap-x-8 gap-y-8 xl:grid-cols-[1.3fr_1fr]">
+      <div className="min-w-0 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-4">
+            <Avatar name={patient.name} size={60} />
+            <div className="min-w-0">
+              {patient.bed && <p className="label mb-1">Bed {patient.bed}{patient.ward ? ` · ${patient.ward}` : ""}</p>}
+              <h1 className="text-3xl font-semibold md:text-4xl">{patient.name}</h1>
+              <p className="mono text-ink-2">
+                {patient.age} {sexWord(patient.sex)} · {patient.id}
+              </p>
+            </div>
           </div>
-          <p className={`flex items-center gap-1.5 font-semibold ${due.overdue ? "text-danger" : ""}`}>
-            {due.overdue && <AlertTriangle size={18} strokeWidth={1.75} />}
+          <p className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 font-semibold ${due.overdue ? "border-danger/50 bg-danger-soft text-danger" : "border-line-2 text-ink"}`}>
+            {due.overdue ? <AlertTriangle size={18} strokeWidth={1.75} /> : <Clock size={18} strokeWidth={1.75} className="text-accent" />}
             Vitals: {due.text}
           </p>
         </div>
 
-        <section className="mt-4" aria-label="Last recorded vitals">
-          <h2 className="label mb-1">Last recorded{last ? ` · ${fmtDateTime(last.at)} · ${last.by}` : ""}</h2>
-          <dl className="grid grid-cols-2 gap-x-6 border-y border-line sm:grid-cols-4">
+        <section aria-label="Last recorded vitals">
+          <h2 className="label mb-2">Last recorded{last ? ` · ${fmtDateTime(last.at)} · ${last.by}` : ""}</h2>
+          <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
             {ORDER.map((kind) => {
               const x = latest(kind);
               const flag = x?.r ? rangeFlag(x.r) : undefined;
               return (
-                <div key={kind} className="border-b border-line py-2 last:border-b-0 sm:[&:nth-last-child(-n+3)]:border-b-0">
+                <div key={kind} className={`panel relative overflow-hidden p-4 ${flag ? "!border-danger/45" : ""}`}>
+                  {flag && <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-danger" />}
                   <dt className="label">{kind}</dt>
-                  <dd className="mono text-3xl font-semibold whitespace-nowrap">
-                    {x?.r ? x.r.value : "—"}
-                    {x?.r && <span className="ml-1 text-base font-normal text-ink-2">{x.r.unit}</span>}
+                  <dd className="mono mt-1 text-4xl font-semibold whitespace-nowrap">
+                    {x?.r ? x.r.value : <span className="text-ink-3">—</span>}
+                    {x?.r && <span className="ml-1 text-base font-normal text-ink-3">{x.r.unit}</span>}
                   </dd>
                   {flag ? (
-                    <dd className="flex items-center gap-1 text-sm font-semibold text-danger">
-                      <AlertTriangle size={14} strokeWidth={1.75} />
+                    <dd className="mt-2 inline-flex items-center gap-1 rounded-full border border-danger/50 bg-danger-soft px-2 py-0.5 text-xs font-semibold text-danger">
+                      <AlertTriangle size={12} strokeWidth={2} />
                       {flag.split(" · ")[1]}
                     </dd>
                   ) : x && x.rec !== last ? (
-                    <dd className="mono text-sm text-ink-2">{fmtTime(x.rec.at)}</dd>
+                    <dd className="mono mt-2 text-sm text-ink-3">{fmtTime(x.rec.at)}</dd>
                   ) : null}
                 </div>
               );
@@ -111,72 +113,86 @@ export default function Nurse() {
         </section>
 
         {(staged || waiting.length > 0) && (
-          <section className="rise mt-4 border border-amber-ink bg-amber-bg p-3" aria-live="polite">
-            <h2 className="label !text-amber-ink">{staged ? "Heard · not saved until you confirm" : "Awaiting confirmation · not saved"}</h2>
+          <section className="rise rounded-3xl border border-amber-line bg-amber-bg p-5 shadow-[0_0_0_4px_var(--amber-bg),0_20px_50px_-20px_var(--amber-ink)]" aria-live="polite">
+            <h2 className="label flex items-center gap-2 !text-amber-ink">
+              <Hourglass size={14} strokeWidth={2} />
+              {staged ? "Heard · not saved until you confirm" : "Awaiting confirmation · not saved"}
+            </h2>
             {[...(staged ? [staged] : []), ...waiting].map((p) => (
-              <p key={p.id} className="mono mt-1 flex flex-wrap items-center gap-x-6 text-2xl font-semibold">
+              <div key={p.id} className="mt-3 flex flex-wrap gap-2">
                 {p.readings!.map((r) => (
-                  <span key={r.kind}>
-                    <span className="label mr-1">{r.kind}</span>
-                    {formatReading(r)}
+                  <span key={r.kind} className="rounded-2xl border border-amber-line bg-bg-2/40 px-3.5 py-2">
+                    <span className="label block !text-amber-ink">{r.kind}</span>
+                    <span className="mono text-2xl font-semibold">{formatReading(r)}</span>
                   </span>
                 ))}
-              </p>
+              </div>
             ))}
             {!staged && (
-              <button type="button" className={`${btn.primary} mt-2`} onClick={() => say("What's pending?")}>
+              <button type="button" className={`${btn.primary} mt-4`} onClick={() => say("What's pending?")}>
                 Read back again
               </button>
             )}
           </section>
         )}
 
-        <section className="mt-6">
+        <section className="panel p-5">
           <h2 className="text-xl font-semibold">Record vitals</h2>
-          <p className="text-base text-ink-2">Say “Record BP 130 over 85, temperature 99, pulse 82”. Or enter them here; Cura reads them back either way.</p>
+          <p className="mt-1 flex items-start gap-2 text-base text-ink-2">
+            <Mic size={16} strokeWidth={1.75} className="mt-1 shrink-0 text-accent" />
+            <span>
+              Say <span className="font-semibold text-ink">“Record BP 130 over 85, temperature 99, pulse 82”</span>. Or enter them here; Cura reads them back either way.
+            </span>
+          </p>
           <form
-            className="mt-2 flex flex-wrap items-end gap-3"
+            className="mt-4 grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap"
             onSubmit={(e) => {
               e.preventDefault();
               submitVitals();
             }}
           >
             {FIELDS.map((f) => (
-              <div key={f.key} className="w-28">
-                <label htmlFor={`v-${f.key}`} className="label mb-1 block">
+              <div key={f.key} className="sm:w-28">
+                <label htmlFor={`v-${f.key}`} className="label mb-1.5 block">
                   {f.label}
                 </label>
-                <input id={`v-${f.key}`} inputMode="decimal" value={form[f.key] ?? ""} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} placeholder={f.hint} className="mono min-h-12 w-full rounded-md border border-line bg-surface px-2 text-xl placeholder:text-interim" />
+                <input id={`v-${f.key}`} inputMode="decimal" value={form[f.key] ?? ""} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} placeholder={f.hint} className="field mono w-full text-xl" />
               </div>
             ))}
-            <button type="submit" className={btn.secondary}>
+            <button type="submit" className={`${btn.secondary} col-span-2 sm:col-span-1`}>
               Read back vitals
             </button>
           </form>
         </section>
 
-        <section className="mt-6">
-          <h2 className="mb-1 text-xl font-semibold">Earlier sets</h2>
-          <div className="overflow-x-auto">
+        <section>
+          <h2 className="mb-2 text-xl font-semibold">Earlier sets</h2>
+          <div className="panel overflow-x-auto p-2">
             <table className="mono w-full min-w-[560px] text-base">
               <thead>
-                <tr className="border-b border-ink text-left">
-                  <th className="label py-1 pr-3">Time</th>
+                <tr className="text-left">
+                  <th className="label px-3 py-2">Time</th>
                   {ORDER.slice(0, 5).map((k) => (
-                    <th key={k} className="label py-1 pr-3">{k}</th>
+                    <th key={k} className="label px-3 py-2">
+                      {k}
+                    </th>
                   ))}
-                  <th className="label py-1">By</th>
+                  <th className="label px-3 py-2">By</th>
                 </tr>
               </thead>
               <tbody>
                 {sets.slice(0, 8).map((v) => (
-                  <tr key={v.id} className="border-b border-line">
-                    <td className="py-1.5 pr-3">{fmtDateTime(v.at)}</td>
+                  <tr key={v.id} className="border-t border-line transition-colors hover:bg-surface-2/50">
+                    <td className="px-3 py-2 text-ink-2">{fmtDateTime(v.at)}</td>
                     {ORDER.slice(0, 5).map((k) => {
                       const r = v.readings.find((x) => x.kind === k);
-                      return <td key={k} className="py-1.5 pr-3 font-semibold">{r ? r.value : "—"}</td>;
+                      return (
+                        <td key={k} className={`px-3 py-2 font-semibold ${r && rangeFlag(r) ? "text-danger" : ""}`}>
+                          {r ? r.value : <span className="text-ink-3">—</span>}
+                        </td>
+                      );
                     })}
-                    <td className="py-1.5 font-sans text-ink-2">
+                    <td className="px-3 py-2 font-sans text-ink-2">
                       {v.by}
                       {v.origin === "device" ? " · this device" : ""}
                     </td>
@@ -188,42 +204,47 @@ export default function Nurse() {
         </section>
       </div>
 
-      <div className="min-w-0">
-        <section>
+      <div className="min-w-0 space-y-6">
+        <section className="panel p-5">
           <h2 className="text-xl font-semibold">Medicines due today</h2>
-          {!patient.schedule?.length && <p className="border-y border-line py-3 text-ink-2">No scheduled doses for this patient.</p>}
-          <ul className="border-t border-line">
-            {[...(patient.schedule ?? [])].sort((a, b) => a.time.localeCompare(b.time)).map((d) => {
-              const done = given.find((g) => g.text.toLowerCase().includes(d.drug.toLowerCase()) && g.text.includes(d.time));
-              return (
-                <li key={d.drug + d.time} className="flex flex-wrap items-center gap-3 border-b border-line py-2">
-                  <span className="mono w-14 text-xl font-semibold">{d.time}</span>
-                  <span className="flex-1">
-                    <span className="font-semibold">{d.drug}</span> <span className="w-dose">{d.dose}</span>
-                  </span>
-                  {done ? (
-                    <span className="flex items-center gap-1.5 font-semibold text-ok">
-                      <Check size={18} strokeWidth={2.25} />
-                      Given · {done.by.replace("Nurse ", "")}
+          {!patient.schedule?.length && <p className="mt-3 text-ink-2">No scheduled doses for this patient.</p>}
+          <ul className="mt-3 space-y-2">
+            {[...(patient.schedule ?? [])]
+              .sort((a, b) => a.time.localeCompare(b.time))
+              .map((d) => {
+                const done = given.find((g) => g.text.toLowerCase().includes(d.drug.toLowerCase()) && g.text.includes(d.time));
+                return (
+                  <li key={d.drug + d.time} className={`flex flex-wrap items-center gap-3 rounded-2xl border p-3 ${done ? "border-ok/35 bg-ok-soft" : "border-line bg-bg-2/50"}`}>
+                    <span className="mono rounded-full border border-line-2 bg-surface px-3 py-1 text-lg font-semibold">{d.time}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="font-semibold">{d.drug}</span> <span className="w-dose">{d.dose}</span>
                     </span>
-                  ) : s.user?.role === "nurse" ? (
-                    <button type="button" className={btn.secondary} onClick={() => say(`${d.drug} ${d.dose} given at ${d.time}`)}>
-                      Record as given
-                    </button>
-                  ) : (
-                    <span className="text-base text-ink-2">Not recorded</span>
-                  )}
-                </li>
-              );
-            })}
+                    {done ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-ok/40 px-3 py-1 text-sm font-semibold text-ok">
+                        <Check size={16} strokeWidth={2.5} />
+                        Given · {done.by.replace("Nurse ", "")}
+                      </span>
+                    ) : s.user?.role === "nurse" ? (
+                      <button type="button" className={`${btn.secondary} min-h-11 text-sm`} onClick={() => say(`${d.drug} ${d.dose} given at ${d.time}`)}>
+                        Record as given
+                      </button>
+                    ) : (
+                      <span className="text-sm text-ink-3">Not recorded</span>
+                    )}
+                  </li>
+                );
+              })}
           </ul>
-          <p className="mt-1 text-base text-ink-2">Voice: “Dolo given at 2 pm”.</p>
+          <p className="mt-3 text-sm text-ink-3">Voice: “Dolo given at 2 pm”.</p>
         </section>
 
-        <section className="mt-8">
-          <h2 className="text-xl font-semibold">Observations</h2>
+        <section className="panel p-5">
+          <h2 className="flex items-center gap-2 text-xl font-semibold">
+            <NotebookPen size={19} strokeWidth={1.75} className="text-accent" />
+            Observations
+          </h2>
           <form
-            className="mt-2 flex gap-2"
+            className="mt-3 flex flex-wrap gap-2"
             onSubmit={(e) => {
               e.preventDefault();
               if (!note.trim()) return;
@@ -234,17 +255,18 @@ export default function Nurse() {
             <label htmlFor="obs" className="sr-only">
               Observation note
             </label>
-            <input id="obs" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Patient complaining of nausea" className="min-h-12 min-w-0 flex-1 rounded-md border border-line bg-surface px-3 placeholder:text-ink-2" />
+            <input id="obs" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Patient complaining of nausea" className="field min-w-0 flex-1 basis-56" />
             <button type="submit" className={btn.secondary}>
               Read back note
             </button>
           </form>
-          {!notes.length && <p className="mt-2 text-ink-2">No observations recorded yet.</p>}
-          <ul className="mt-2 border-t border-line">
+          {!notes.length && <p className="mt-3 text-ink-2">No observations recorded yet.</p>}
+          <ul className="mt-4 space-y-2 border-l border-line-2 pl-4">
             {notes.map((o) => (
-              <li key={o.id} className="border-b border-line py-2">
+              <li key={o.id} className="relative">
+                <span aria-hidden className="absolute top-2 -left-[21px] size-2.5 rounded-full border-2 border-surface bg-accent" />
                 <p>{o.text}</p>
-                <p className="mono text-sm text-ink-2">
+                <p className="mono text-sm text-ink-3">
                   {fmtDateTime(o.at)} · {o.by} · {o.method}
                 </p>
               </li>
