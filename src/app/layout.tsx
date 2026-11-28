@@ -4,6 +4,8 @@ import "@fontsource-variable/anek-latin/wght.css";
 import "@fontsource-variable/anek-devanagari/wght.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/600.css";
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/instrument-serif/400-italic.css";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
 
