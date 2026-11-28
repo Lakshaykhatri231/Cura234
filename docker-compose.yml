@@ -1,0 +1,13 @@
+# `docker compose up --build` starts Cura on http://localhost:3000.
+# No .env file is needed: every variable defaults to empty and the app
+# falls back to its built-in simulated model.
+services:
+  cura:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+    restart: unless-stopped
