@@ -154,6 +154,14 @@ function examFindings(norm: string): string[] {
   return out;
 }
 
+const QUESTION_WORDS = ["kya", "kab se", "kitne din", "koi", "any", "do you", "have you", "is there", "hai kya", "toh nahi", "क्या", "कब से", "कोई"];
+
+/** The doctor asking about a symptom, not reporting one. */
+export function isQuestion(line: TranscriptLine): boolean {
+  if (/[?？]\s*$/.test(line.text.trim())) return true;
+  return line.speaker === "doctor" && hasAny(normalise(line.text), QUESTION_WORDS);
+}
+
 class FieldBuilder {
   items: NoteItem[] = [];
   private keys = new Map<string, number>();
@@ -240,7 +248,8 @@ export function simulateStructure(lines: TranscriptLine[]): Proposal {
     }
 
     // Symptoms, clause by clause so each one keeps its own negation and duration.
-    if (!drugHits.length && !dx.length) {
+    // A question ("Khansi hai?") is not a finding; only the answer is.
+    if (!drugHits.length && !dx.length && !isQuestion(line)) {
       for (const clause of splitClauses(norm)) {
         for (const [phrases, term] of SYMPTOMS) {
           if (!hasAny(clause, phrases)) continue;
