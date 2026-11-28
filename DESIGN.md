@@ -13,9 +13,11 @@ The tokens live in `src/app/globals.css`. This file says how to use them.
    (Devanagari). Layouts tolerate 30% longer Devanagari strings.
 
 ## Colour: "Signal" (28 Nov redesign)
-A dark console by default (graphite neutrals toward hue 248) with one luminous **aqua** accent
-(hue 190). `--saffron` is decorative only (orb rim, brand mark, demo bar), never a state.
-OKLCH only. No violet. A warm paper **day** theme (`[data-theme="day"]`) exists for glare.
+**Light warm paper by default** with a fine dot grid, one deep **teal** accent (hue 192) and
+`--saffron` as decoration only (orb rim, brand mark, demo bar), never a state. A graphite **night**
+theme (`[data-theme="night"]`) is a setting for dim wards. OKLCH only. No violet.
+Compact by design: 15px root, 12.6–33px type scale, 40px buttons (44px on touch), 16px panel radius.
+Copy is short: one line under a heading at most; hints live in the dock chips, not in paragraphs.
 
 | Token | Use |
 |---|---|

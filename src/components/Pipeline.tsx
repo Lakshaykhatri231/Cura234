@@ -18,13 +18,13 @@ export type StageState = "wait" | "run" | "done" | "flag";
 type Icon = ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
 
 export const STAGES: { id: StageId; title: string; tech: string; icon: Icon }[] = [
-  { id: "hear", title: "Hear", tech: "Web Speech API · en-IN / hi-IN · interim + final", icon: AudioLines },
-  { id: "clean", title: "Clean", tech: "Filler removal · Hinglish → clinical English", icon: Languages },
-  { id: "structure", title: "Structure", tech: "LLM or rule parser → zod-checked JSON", icon: Cpu },
-  { id: "ground", title: "Ground", tech: "Every field must cite a transcript line", icon: Link2 },
-  { id: "safety", title: "Safety", tech: "Sound-alike drugs · dose, unit, frequency gaps", icon: ShieldCheck },
-  { id: "readback", title: "Read-back", tech: "Spoken back · waits for “Haan” · no auto-confirm", icon: MessageSquareQuote },
-  { id: "store", title: "Store", tech: "IndexedDB · sync queue · append-only audit", icon: Database },
+  { id: "hear", title: "Hear", tech: "Web Speech · en-IN, hi-IN", icon: AudioLines },
+  { id: "clean", title: "Clean", tech: "Fillers out · Hinglish → English", icon: Languages },
+  { id: "structure", title: "Structure", tech: "LLM or rule parser · zod", icon: Cpu },
+  { id: "ground", title: "Ground", tech: "Every field cites a line", icon: Link2 },
+  { id: "safety", title: "Safety", tech: "Sound-alikes · dose gaps", icon: ShieldCheck },
+  { id: "readback", title: "Read-back", tech: "Waits for “Haan”", icon: MessageSquareQuote },
+  { id: "store", title: "Store", tech: "IndexedDB · audit log", icon: Database },
 ];
 
 /** Cached /api/status: which model structures the notes. */
@@ -96,18 +96,18 @@ export function pipelineFrom({ mode, procStep, lines, note, enc, pending }: Inpu
   return { state, stats };
 }
 
-function Node({ state, icon: I, size = 56 }: { state: StageState; icon: Icon; size?: number }) {
+function Node({ state, icon: I, size = 42 }: { state: StageState; icon: Icon; size?: number }) {
   const tone =
-    state === "done" ? "border-accent-line bg-accent-soft text-accent" : state === "run" ? "border-accent bg-accent text-on-accent lit" : state === "flag" ? "border-danger/50 bg-danger-soft text-danger" : "border-line-2 bg-surface-2 text-ink-3";
+    state === "done" ? "border-accent-line bg-accent-soft text-accent" : state === "run" ? "border-accent bg-accent text-on-accent" : state === "flag" ? "border-danger/50 bg-danger-soft text-danger" : "border-line-2 bg-surface-2 text-ink-3";
   return (
-    <span className={`relative flex shrink-0 items-center justify-center rounded-2xl border transition-colors duration-500 ${tone}`} style={{ width: size, height: size }}>
+    <span className={`relative flex shrink-0 items-center justify-center rounded-xl border transition-colors duration-500 ${tone}`} style={{ width: size, height: size }}>
       {state === "flag" ? <ShieldAlert size={size * 0.42} strokeWidth={1.75} /> : <I size={size * 0.42} strokeWidth={1.75} />}
       {state === "done" && (
-        <span className="absolute -right-1.5 -bottom-1.5 flex size-5 items-center justify-center rounded-full bg-accent text-on-accent">
-          <Check size={12} strokeWidth={3} />
+        <span className="absolute -right-1 -bottom-1 flex size-4 items-center justify-center rounded-full bg-accent text-on-accent ring-2 ring-surface">
+          <Check size={10} strokeWidth={3} />
         </span>
       )}
-      {state === "run" && <span aria-hidden className="spin absolute -inset-1.5 rounded-[20px] border-2 border-transparent border-t-accent" />}
+      {state === "run" && <span aria-hidden className="spin absolute -inset-1 rounded-[14px] border-2 border-transparent border-t-accent" />}
     </span>
   );
 }
@@ -132,22 +132,22 @@ export function Pipeline({ state, stats, engine, className = "" }: { state: Reco
         const next = STAGES[i + 1] ? state[STAGES[i + 1].id] : undefined;
         const flowing = next === "run" || (s === "run" && i < 1);
         return (
-          <li key={st.id} data-node className="relative flex gap-4 pb-6 @4xl:flex-col @4xl:items-center @4xl:px-2 @4xl:pb-0 @4xl:text-center">
+          <li key={st.id} data-node className="relative flex gap-3 pb-5 @4xl:flex-col @4xl:items-center @4xl:px-1 @4xl:pb-0 @4xl:text-center">
             {i < STAGES.length - 1 && (
-              <span data-wire aria-hidden className="absolute top-[64px] bottom-1 left-[27px] w-[2px] rounded-full bg-line-2 @4xl:top-[27px] @4xl:right-[calc(-50%+36px)] @4xl:bottom-auto @4xl:left-[calc(50%+36px)] @4xl:h-[2px] @4xl:w-auto">
+              <span data-wire aria-hidden className="absolute top-[50px] bottom-1 left-[20px] w-px bg-line-2 @4xl:top-[21px] @4xl:right-[calc(-50%+28px)] @4xl:bottom-auto @4xl:left-[calc(50%+28px)] @4xl:h-px @4xl:w-auto">
                 {(s === "done" || flowing) && <span className={`absolute inset-0 rounded-full ${flowing ? "wire-flow @4xl:wire-flow-x" : "bg-accent"}`} />}
               </span>
             )}
             <Node state={s} icon={st.icon} />
-            <div className="min-w-0 pt-1 @4xl:pt-3">
+            <div className="min-w-0 pt-0.5 @4xl:pt-2.5">
               <p className="flex items-baseline gap-2 @4xl:justify-center">
-                <span className="font-mono text-xs text-ink-3">{String(i + 1).padStart(2, "0")}</span>
-                <span className="text-lg font-semibold">{st.title}</span>
+                <span className="font-mono text-[0.65rem] text-ink-3">{String(i + 1).padStart(2, "0")}</span>
+                <span className="text-[0.95rem] font-semibold">{st.title}</span>
                 <span className="sr-only">, {STATE_WORD[s]}</span>
               </p>
-              <p className="mt-0.5 text-sm leading-snug text-ink-2">{st.id === "structure" && engine ? `${engine} → zod-checked JSON` : st.tech}</p>
+              <p className="mt-0.5 text-xs leading-snug text-ink-3">{st.id === "structure" && engine ? engine : st.tech}</p>
               {stats?.[st.id] && (
-                <p className={`mt-2 inline-block rounded-full border px-2.5 py-0.5 font-mono text-xs font-semibold ${s === "flag" ? "border-danger/45 text-danger" : s === "wait" ? "border-line-2 text-ink-3" : "border-accent-line text-accent"}`}>
+                <p className={`mt-1.5 inline-block rounded-full border px-2 py-px font-mono text-[0.65rem] font-semibold ${s === "flag" ? "border-danger/45 text-danger" : s === "wait" ? "border-line-2 text-ink-3" : "border-accent-line text-accent"}`}>
                   {stats[st.id]}
                 </p>
               )}
@@ -163,7 +163,7 @@ export function Pipeline({ state, stats, engine, className = "" }: { state: Reco
 /** One-line pipeline for a header: where we are right now. */
 export function PipelineStrip({ state, className = "" }: { state: Record<StageId, StageState>; className?: string }) {
   return (
-    <ol className={`flex items-center gap-1 overflow-x-auto ${className}`} aria-label="Pipeline progress">
+    <ol className={`flex flex-wrap items-center gap-x-1 gap-y-1.5 ${className}`} aria-label="Pipeline progress">
       {STAGES.map((st, i) => {
         const s = state[st.id];
         const I = st.icon;
@@ -171,7 +171,7 @@ export function PipelineStrip({ state, className = "" }: { state: Record<StageId
           <li key={st.id} className="flex shrink-0 items-center gap-1">
             <span
               title={st.tech}
-              className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition-colors duration-500 ${
+              className={`inline-flex h-7 items-center gap-1 rounded-full border px-2 text-[0.72rem] font-semibold transition-colors duration-500 ${
                 s === "run" ? "border-accent bg-accent text-on-accent" : s === "done" ? "border-accent-line text-accent" : s === "flag" ? "border-danger/50 bg-danger-soft text-danger" : "border-line text-ink-3"
               }`}
             >
@@ -179,7 +179,7 @@ export function PipelineStrip({ state, className = "" }: { state: Record<StageId
               {st.title}
               <span className="sr-only">, {STATE_WORD[s]}</span>
             </span>
-            {i < STAGES.length - 1 && <span aria-hidden className={`h-px w-3 ${s === "done" ? "bg-accent" : "bg-line-2"}`} />}
+            {i < STAGES.length - 1 && <span aria-hidden className={`h-px w-2 ${s === "done" ? "bg-accent" : "bg-line-2"}`} />}
           </li>
         );
       })}

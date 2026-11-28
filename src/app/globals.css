@@ -1,76 +1,77 @@
 @import "tailwindcss";
 
 /*
-  Cura design tokens, "Signal" theme. Dark console by default, a warm paper "day" theme
-  for glare. Colour still carries meaning and is never the only signal:
-    accent = the mic, the primary action, focus (aqua)
+  Cura design tokens, "Signal" theme. Light paper by default, a dark console for night wards.
+  Colour carries meaning and is never the only signal:
+    accent = the mic, the primary action, focus (teal)
     amber  = heard with low confidence, or waiting for an answer
     danger = a safety flag or a conflict
     ok     = confirmed and saved (always with a tick)
   --saffron is decorative only: the voice orb's rim and the brand mark.
 */
-:root {
-  --bg: oklch(0.15 0.012 248);
-  --bg-2: oklch(0.13 0.012 248);
-  --surface: oklch(0.19 0.014 248);
+:root,
+[data-theme="day"] {
+  --bg: oklch(0.982 0.005 95);
+  --bg-2: oklch(0.966 0.007 95);
+  --surface: oklch(0.997 0.002 95);
+  --surface-2: oklch(0.968 0.006 95);
+  --surface-3: oklch(0.94 0.008 95);
+  --line: oklch(0.3 0.02 250 / 0.08);
+  --line-2: oklch(0.3 0.02 250 / 0.14);
+  --ink: oklch(0.24 0.02 255);
+  --ink-2: oklch(0.45 0.016 255);
+  --ink-3: oklch(0.58 0.012 255);
+  --ink-interim: oklch(0.6 0.01 255);
+  --accent: oklch(0.56 0.1 192);
+  --accent-2: oklch(0.5 0.11 220);
+  --on-accent: oklch(0.99 0.004 95);
+  --accent-soft: oklch(0.56 0.1 192 / 0.09);
+  --accent-line: oklch(0.56 0.1 192 / 0.3);
+  --saffron: oklch(0.72 0.15 58);
+  --amber-bg: oklch(0.95 0.06 85);
+  --amber-ink: oklch(0.5 0.12 65);
+  --amber-line: oklch(0.65 0.13 72 / 0.45);
+  --danger: oklch(0.54 0.19 27);
+  --danger-soft: oklch(0.54 0.19 27 / 0.08);
+  --ok: oklch(0.5 0.12 155);
+  --ok-soft: oklch(0.5 0.12 155 / 0.09);
+  --paper: oklch(0.997 0.004 90);
+  --paper-ink: oklch(0.22 0.02 255);
+  --shadow: 0 1px 2px oklch(0.3 0.03 250 / 0.04), 0 8px 24px -16px oklch(0.3 0.03 250 / 0.18);
+  --glow: 0 0 0 1px var(--accent-line), 0 6px 18px -10px oklch(0.56 0.1 192 / 0.5);
+  --dim: 1;
+  color-scheme: light;
+}
+
+/* Night ward: a graphite console, surfaces lighten as they rise. */
+[data-theme="night"] {
+  --bg: oklch(0.16 0.012 248);
+  --bg-2: oklch(0.14 0.012 248);
+  --surface: oklch(0.195 0.014 248);
   --surface-2: oklch(0.235 0.016 248);
   --surface-3: oklch(0.28 0.018 248);
-  --line: oklch(0.96 0.01 248 / 0.09);
-  --line-2: oklch(0.96 0.01 248 / 0.16);
-  --ink: oklch(0.965 0.006 248);
+  --line: oklch(0.96 0.01 248 / 0.08);
+  --line-2: oklch(0.96 0.01 248 / 0.14);
+  --ink: oklch(0.95 0.006 248);
   --ink-2: oklch(0.76 0.014 248);
   --ink-3: oklch(0.6 0.014 248);
   --ink-interim: oklch(0.62 0.012 248);
-  --accent: oklch(0.86 0.13 190);
+  --accent: oklch(0.84 0.12 190);
   --accent-2: oklch(0.72 0.14 215);
   --on-accent: oklch(0.2 0.04 205);
-  --accent-soft: oklch(0.86 0.13 190 / 0.13);
-  --accent-line: oklch(0.86 0.13 190 / 0.38);
-  --saffron: oklch(0.82 0.14 62);
-  --amber-bg: oklch(0.84 0.15 80 / 0.14);
+  --accent-soft: oklch(0.84 0.12 190 / 0.12);
+  --accent-line: oklch(0.84 0.12 190 / 0.35);
+  --saffron: oklch(0.8 0.14 62);
+  --amber-bg: oklch(0.84 0.15 80 / 0.13);
   --amber-ink: oklch(0.86 0.15 82);
-  --amber-line: oklch(0.86 0.15 82 / 0.42);
+  --amber-line: oklch(0.86 0.15 82 / 0.4);
   --danger: oklch(0.72 0.19 25);
-  --danger-soft: oklch(0.72 0.19 25 / 0.14);
+  --danger-soft: oklch(0.72 0.19 25 / 0.13);
   --ok: oklch(0.82 0.17 150);
-  --ok-soft: oklch(0.82 0.17 150 / 0.13);
-  --paper: oklch(0.985 0.006 85);
-  --paper-ink: oklch(0.22 0.02 255);
-  --shadow: 0 1px 0 oklch(1 0 0 / 0.04) inset, 0 20px 50px -24px oklch(0 0 0 / 0.7);
-  --glow: 0 0 0 1px var(--accent-line), 0 12px 44px -12px oklch(0.86 0.13 190 / 0.55);
-  --dim: 1;
+  --ok-soft: oklch(0.82 0.17 150 / 0.12);
+  --shadow: 0 1px 0 oklch(1 0 0 / 0.04) inset, 0 16px 40px -24px oklch(0 0 0 / 0.7);
+  --glow: 0 0 0 1px var(--accent-line), 0 8px 28px -12px oklch(0.84 0.12 190 / 0.5);
   color-scheme: dark;
-}
-
-/* Day: warm paper, deep ink, teal accent. For outdoor glare and bright OPDs. */
-[data-theme="day"] {
-  --bg: oklch(0.972 0.008 85);
-  --bg-2: oklch(0.955 0.01 85);
-  --surface: oklch(0.993 0.004 85);
-  --surface-2: oklch(0.955 0.009 85);
-  --surface-3: oklch(0.925 0.012 85);
-  --line: oklch(0.25 0.02 255 / 0.1);
-  --line-2: oklch(0.25 0.02 255 / 0.18);
-  --ink: oklch(0.2 0.02 255);
-  --ink-2: oklch(0.42 0.018 255);
-  --ink-3: oklch(0.54 0.016 255);
-  --ink-interim: oklch(0.56 0.012 255);
-  --accent: oklch(0.52 0.11 200);
-  --accent-2: oklch(0.45 0.12 220);
-  --on-accent: oklch(0.985 0.006 85);
-  --accent-soft: oklch(0.52 0.11 200 / 0.1);
-  --accent-line: oklch(0.52 0.11 200 / 0.35);
-  --saffron: oklch(0.7 0.16 55);
-  --amber-bg: oklch(0.93 0.08 85);
-  --amber-ink: oklch(0.47 0.12 65);
-  --amber-line: oklch(0.6 0.13 70 / 0.5);
-  --danger: oklch(0.52 0.19 27);
-  --danger-soft: oklch(0.52 0.19 27 / 0.1);
-  --ok: oklch(0.47 0.12 155);
-  --ok-soft: oklch(0.47 0.12 155 / 0.1);
-  --shadow: 0 1px 2px oklch(0.3 0.03 255 / 0.06), 0 18px 40px -24px oklch(0.3 0.03 255 / 0.3);
-  --glow: 0 0 0 1px var(--accent-line), 0 10px 30px -14px oklch(0.52 0.11 200 / 0.55);
-  color-scheme: light;
 }
 [data-whisper="on"] {
   --dim: 0.88;
@@ -108,14 +109,18 @@
   --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
   --font-display: "Instrument Serif", "Anek Latin Variable", serif;
 
-  /* fixed rem scale: 14 / 16 / 18 / 20 / 24 / 32 / 44 */
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.25rem;
-  --text-2xl: 1.5rem;
-  --text-3xl: 2rem;
-  --text-4xl: 2.75rem;
+  /* compact scale on a 15px root: 12.6 / 14 / 16 / 18 / 21 / 26 / 33 */
+  --text-sm: 0.84rem;
+  --text-base: 0.9333rem;
+  --text-lg: 1.0667rem;
+  --text-xl: 1.2rem;
+  --text-2xl: 1.4rem;
+  --text-3xl: 1.75rem;
+  --text-4xl: 2.2rem;
+
+  --radius-xl: 0.7rem;
+  --radius-2xl: 0.85rem;
+  --radius-3xl: 1.1rem;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -124,17 +129,17 @@ html {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 100%;
+  font-size: 93.75%; /* 15px */
 }
 body {
-  font-size: 1.125rem; /* 18px: read at arm's length */
-  line-height: 1.5;
-  font-weight: 380;
-}
-[data-theme="day"] body {
+  font-size: 1rem;
+  line-height: 1.55;
   font-weight: 420;
 }
-/* The stage: a faint clinical grid, two light sources and film grain. Fixed, behind everything. */
+[data-theme="night"] body {
+  font-weight: 380;
+}
+/* The stage: a fine dot grid fading out, with two soft washes of colour. Fixed, behind everything. */
 body::before {
   content: "";
   position: fixed;
@@ -142,27 +147,16 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(60rem 36rem at 12% -8%, oklch(0.86 0.13 190 / 0.12), transparent 60%),
-    radial-gradient(48rem 30rem at 100% 0%, oklch(0.82 0.14 62 / 0.07), transparent 60%),
-    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 56px 56px,
-    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 56px 56px;
-  mask-image: linear-gradient(to bottom, black, transparent 70%);
+    radial-gradient(50rem 28rem at 8% -10%, oklch(0.56 0.1 192 / 0.07), transparent 65%),
+    radial-gradient(40rem 26rem at 100% -5%, oklch(0.72 0.15 58 / 0.06), transparent 65%),
+    radial-gradient(var(--line-2) 1px, transparent 1.2px) 0 0 / 22px 22px;
+  mask-image: linear-gradient(to bottom, black, transparent 55%);
 }
-[data-theme="day"] body::before {
+[data-theme="night"] body::before {
   background:
-    radial-gradient(60rem 36rem at 12% -8%, oklch(0.52 0.11 200 / 0.1), transparent 60%),
-    radial-gradient(48rem 30rem at 100% 0%, oklch(0.7 0.16 55 / 0.08), transparent 60%),
-    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 56px 56px,
-    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 56px 56px;
-}
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    radial-gradient(50rem 28rem at 8% -10%, oklch(0.84 0.12 190 / 0.1), transparent 65%),
+    radial-gradient(40rem 26rem at 100% -5%, oklch(0.8 0.14 62 / 0.06), transparent 65%),
+    radial-gradient(var(--line-2) 1px, transparent 1.2px) 0 0 / 22px 22px;
 }
 /* Whisper mode dims the page. Not a filter on body: that would break the fixed mic dock. */
 main {
@@ -171,9 +165,10 @@ main {
 h1, h2, h3 {
   line-height: 1.15;
   letter-spacing: -0.015em;
+  font-weight: 600;
 }
 h1 {
-  letter-spacing: -0.025em;
+  letter-spacing: -0.028em;
 }
 :lang(hi), .deva {
   line-height: 1.6;
@@ -190,7 +185,7 @@ h1 {
 }
 :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: 2px;
   border-radius: 8px;
 }
 button, [role="button"], a, summary {
@@ -211,24 +206,24 @@ button:disabled {
 /* Small-caps style labels: speakers, section names, table heads */
 .label {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   color: var(--ink-3);
 }
 
 /* ---- surfaces ---- */
 .panel {
-  background: linear-gradient(180deg, oklch(1 0 0 / 0.03), transparent 120px), var(--surface);
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 22px;
+  border-radius: 16px;
   box-shadow: var(--shadow);
 }
 .glass {
-  background: color-mix(in oklch, var(--surface) 74%, transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-  backdrop-filter: blur(20px) saturate(150%);
+  background: color-mix(in oklch, var(--surface) 80%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
   border: 1px solid var(--line-2);
 }
 .hairline {
@@ -239,17 +234,17 @@ button:disabled {
   box-shadow: var(--glow);
 }
 .field {
-  min-height: 3rem;
-  border-radius: 14px;
+  min-height: 2.75rem;
+  border-radius: 10px;
   border: 1px solid var(--line-2);
-  background: var(--bg-2);
-  padding-inline: 0.875rem;
+  background: var(--surface);
+  padding-inline: 0.75rem;
   transition: border-color 160ms var(--ease-out-expo), box-shadow 160ms var(--ease-out-expo);
 }
 .field:focus, .field:focus-within {
   outline: none;
   border-color: var(--accent-line);
-  box-shadow: 0 0 0 4px var(--accent-soft);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 .field::placeholder {
   color: var(--ink-3);
@@ -260,10 +255,10 @@ button:disabled {
   font-weight: 560;
   text-decoration: underline dotted var(--accent);
   text-decoration-thickness: 1.5px;
-  text-underline-offset: 5px;
+  text-underline-offset: 4px;
 }
 .w-drug {
-  font-weight: 680;
+  font-weight: 650;
   color: var(--ink);
 }
 .w-dose {
@@ -289,35 +284,36 @@ button:disabled {
   align-items: flex-start;
   vertical-align: top;
   margin-right: 0.3em;
-  line-height: 1.25;
+  line-height: 1.3;
 }
 .xr-tag {
   margin-top: 3px;
   font-family: var(--font-mono);
-  font-size: 0.625rem;
+  font-size: 0.6rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
-  padding: 1px 5px;
-  border-radius: 5px;
+  padding: 0 4px;
+  border-radius: 4px;
   border: 1px solid currentColor;
+  opacity: 0.9;
 }
 
 /* A changed fact flashes once, then keeps its "was ..." tag. */
 @keyframes flash {
-  from { background-color: var(--accent-soft); box-shadow: 0 0 0 6px var(--accent-soft); }
+  from { background-color: var(--accent-soft); box-shadow: 0 0 0 5px var(--accent-soft); }
   to { background-color: transparent; box-shadow: 0 0 0 0 transparent; }
 }
 .flash {
   animation: flash 900ms var(--ease-out-expo);
 }
 @keyframes rise {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
 .rise {
-  animation: rise 320ms var(--ease-out-expo);
+  animation: rise 280ms var(--ease-out-expo);
 }
 @keyframes live-dot {
   0%, 100% { opacity: 1; }
@@ -347,12 +343,12 @@ button:disabled {
   to { background-position: 0 20px; }
 }
 @utility wire-flow {
-  background: repeating-linear-gradient(180deg, var(--accent) 0 8px, transparent 8px 20px);
-  animation: wire-y 0.8s linear infinite;
+  background: repeating-linear-gradient(180deg, var(--accent) 0 6px, transparent 6px 20px);
+  animation: wire-y 0.9s linear infinite;
 }
 @utility wire-flow-x {
-  background: repeating-linear-gradient(90deg, var(--accent) 0 8px, transparent 8px 20px);
-  animation: wire-x 0.8s linear infinite;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 6px, transparent 6px 20px);
+  animation: wire-x 0.9s linear infinite;
 }
 @keyframes shimmer {
   from { background-position: -200% 0; }

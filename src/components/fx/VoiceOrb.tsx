@@ -9,6 +9,18 @@ import { meter } from "@/voice/audio";
 
 export type OrbTone = "idle" | "listening" | "processing" | "awaiting" | "saved" | "error";
 
+/** Light paper: a pearl with a coloured rim. [rim, edge, body] */
+const LIGHT: Record<OrbTone, [string, string, string]> = {
+  idle: ["#1aa89c", "#f0a33c", "#e9f6f3"],
+  listening: ["#0fb5a6", "#f3ad45", "#dff5f1"],
+  processing: ["#3b86d6", "#8fc4f5", "#e6eefb"],
+  awaiting: ["#d9921a", "#f3c25e", "#fbf1dc"],
+  saved: ["#1fa463", "#86d9ad", "#e1f5ea"],
+  error: ["#d8473a", "#f19c92", "#fbe4e1"],
+};
+const night = () => typeof document !== "undefined" && document.documentElement.dataset.theme === "night";
+const palette = (t: OrbTone) => (night() ? TONES : LIGHT)[t];
+
 const TONES: Record<OrbTone, [string, string, string]> = {
   idle: ["#58e1d6", "#ffc670", "#06222b"],
   listening: ["#6ff3e6", "#ffd38a", "#06303a"],
@@ -61,7 +73,7 @@ void main(){
 }`;
 
 const FRAG = /* glsl */ `
-uniform vec3 uA; uniform vec3 uB; uniform vec3 uC; uniform float uTime;
+uniform vec3 uA; uniform vec3 uB; uniform vec3 uC; uniform float uTime; uniform float uLight;
 varying vec3 vPos; varying vec3 vNormal; varying float vD;
 void main(){
   vec3 v = normalize(-vPos);
@@ -71,8 +83,11 @@ void main(){
   body *= 0.75 + 0.35 * max(dot(n, normalize(vec3(-0.4, 0.7, 0.6))), 0.0);
   vec3 rim = mix(uA, uB, smoothstep(0.45, 1.0, fr));
   float glint = pow(max(dot(n, normalize(vec3(-0.45, 0.55, 0.7))), 0.0), 22.0);
-  vec3 col = body + rim * fr * 1.65 + glint * 0.14 * mix(uA, vec3(1.0), 0.4);
-  gl_FragColor = vec4(col, 1.0);
+  vec3 colD = body + rim * fr * 1.65 + glint * 0.14 * mix(uA, vec3(1.0), 0.4);
+  vec3 bodyL = mix(uC, mix(uC, uA, 0.5), smoothstep(-0.3, 0.9, vD)) * (0.93 + 0.09 * max(dot(n, normalize(vec3(-0.4, 0.7, 0.6))), 0.0));
+  vec3 rimL = mix(uA, uB, smoothstep(0.7, 1.0, fr) * 0.55);
+  vec3 colL = mix(bodyL, rimL, smoothstep(0.3, 1.0, fr) * 0.75) + glint * 0.25;
+  gl_FragColor = vec4(mix(colD, colL, uLight), 1.0);
 }`;
 
 interface Props {
@@ -123,7 +138,7 @@ export default function VoiceOrb({ tone = "idle", reactive = true, interactive =
     const scene = new Scene();
     const camera = new PerspectiveCamera(32, 1, 0.1, 20);
     camera.position.z = 4.4;
-    const [a, b, c] = TONES[toneRef.current];
+    const [a, b, c] = palette(toneRef.current);
     const uniforms = {
       uTime: { value: 0 },
       uAmp: { value: 0.14 },
@@ -131,6 +146,7 @@ export default function VoiceOrb({ tone = "idle", reactive = true, interactive =
       uA: { value: new Color(a) },
       uB: { value: new Color(b) },
       uC: { value: new Color(c) },
+      uLight: { value: night() ? 0 : 1 },
     };
     const mat = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms });
     const geo = new IcosahedronGeometry(1, detail);
@@ -198,7 +214,8 @@ export default function VoiceOrb({ tone = "idle", reactive = true, interactive =
       uniforms.uTime.value = t;
       uniforms.uAmp.value = 0.07 + breath * 0.03 + smooth * 0.5 + hover * 0.08 + (busy ? 0.06 : 0);
       uniforms.uFreq.value = 0.95 + smooth * 0.8;
-      const [na, nb, nc] = TONES[toneRef.current];
+      const [na, nb, nc] = palette(toneRef.current);
+      uniforms.uLight.value += ((night() ? 0 : 1) - uniforms.uLight.value) * 0.1;
       uniforms.uA.value.lerp(target.a.set(na), 0.06);
       uniforms.uB.value.lerp(target.b.set(nb), 0.06);
       uniforms.uC.value.lerp(target.c.set(nc), 0.06);
@@ -229,19 +246,20 @@ export default function VoiceOrb({ tone = "idle", reactive = true, interactive =
     };
   }, [reactive, interactive, detail]);
 
+  const pal = palette(tone);
   return (
     <div ref={host} aria-hidden className={`relative isolate ${className}`}>
       {/* Soft light behind the orb; also the still fallback when WebGL is refused. */}
       <div
         className={`pointer-events-none absolute inset-[8%] -z-10 rounded-full blur-2xl transition-colors duration-700 ${failed ? "opacity-100" : "opacity-60"}`}
-        style={{ background: `radial-gradient(circle, ${TONES[tone][0]}55, transparent 70%)` }}
+        style={{ background: `radial-gradient(circle, ${pal[0]}55, transparent 70%)` }}
       />
       {failed && (
         <div
           className="absolute inset-[14%] rounded-full transition-[background] duration-700"
           style={{
-            background: `radial-gradient(circle at 50% 45%, ${TONES[tone][2]} 0%, ${TONES[tone][0]}99 62%, ${TONES[tone][0]} 82%, ${TONES[tone][1]} 100%)`,
-            boxShadow: `0 0 40px -6px ${TONES[tone][0]}aa, inset 0 0 18px ${TONES[tone][1]}55`,
+            background: `radial-gradient(circle at 50% 45%, ${pal[2]} 0%, ${pal[0]}99 62%, ${pal[0]} 82%, ${pal[1]} 100%)`,
+            boxShadow: `0 0 40px -6px ${pal[0]}aa, inset 0 0 18px ${pal[1]}55`,
           }}
         />
       )}

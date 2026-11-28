@@ -22,25 +22,25 @@ export function FreqGlyph({ freq, compact }: { freq?: string; compact?: boolean 
     // QID and SOS do not fit a 3-slot day: say it plainly.
     return (
       <span className="inline-flex items-center gap-2" title={words}>
-        <span className="rounded-md border border-accent-line bg-accent-soft px-1.5 font-mono text-xs font-bold text-accent">{freq}</span>
+        <span className="rounded border border-accent-line bg-accent-soft px-1 font-mono text-[0.68rem] font-bold text-accent">{freq}</span>
         {!compact && <span className="text-sm text-ink-2">{freq === "QID" ? "every 6 hours" : words}</span>}
       </span>
     );
   }
   return (
     <span className="inline-flex items-center gap-2" title={`${freq}: ${words}`} aria-label={`${freq}, ${words}`}>
-      <span className="rounded-md border border-accent-line bg-accent-soft px-1.5 font-mono text-xs font-bold text-accent">{freq}</span>
-      <span className="inline-flex gap-1" aria-hidden>
+      <span className="rounded border border-accent-line bg-accent-soft px-1 font-mono text-[0.68rem] font-bold text-accent">{freq}</span>
+      <span className="inline-flex gap-0.5" aria-hidden>
         {slots.map((on, i) => {
           const I = ICONS[i];
           return (
-            <span key={i} title={NAMES[i]} className={`flex size-6 items-center justify-center rounded-md border ${on ? "border-accent bg-accent text-on-accent" : "border-line-2 text-ink-3"}`}>
-              <I size={13} strokeWidth={2} />
+            <span key={i} title={NAMES[i]} className={`flex size-5 items-center justify-center rounded-[5px] border ${on ? "border-accent bg-accent text-on-accent" : "border-line-2 text-ink-3"}`}>
+              <I size={11} strokeWidth={2} />
             </span>
           );
         })}
       </span>
-      {!compact && <span className="font-mono text-sm font-semibold text-ink-2">{slots.join("-")}</span>}
+      {!compact && <span className="font-mono text-xs font-semibold text-ink-2">{slots.join("-")}</span>}
     </span>
   );
 }
@@ -54,11 +54,11 @@ export function DurationStrip({ duration }: { duration?: string }) {
       {n > 0 && n <= 14 && (
         <span className="inline-flex gap-[3px]" aria-hidden>
           {Array.from({ length: n }, (_, i) => (
-            <span key={i} className="h-4 w-1.5 rounded-full bg-accent/80" />
+            <span key={i} className="h-3 w-1 rounded-full bg-accent/70" />
           ))}
         </span>
       )}
-      <span className="font-mono text-sm font-semibold">{duration}</span>
+      <span className="font-mono text-xs font-semibold">{duration}</span>
     </span>
   );
 }

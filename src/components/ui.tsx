@@ -14,9 +14,9 @@ const TONES: Record<Tone, string> = {
 
 /** A state marker: always an icon plus text, so it never depends on colour alone. */
 export function Badge({ tone = "neutral", icon, children, onClick, label }: { tone?: Tone; icon?: ReactNode; children: ReactNode; onClick?: () => void; label?: string }) {
-  const cls = `inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 text-sm font-medium whitespace-nowrap backdrop-blur ${TONES[tone]}`;
+  const cls = `inline-flex min-h-7 items-center gap-1.5 rounded-full border px-2.5 text-[0.8rem] font-medium whitespace-nowrap ${TONES[tone]}`;
   return onClick ? (
-    <button type="button" className={`${cls} min-h-12 transition-transform duration-150 hover:-translate-y-px active:translate-y-0 md:min-h-9`} onClick={onClick} aria-label={label}>
+    <button type="button" className={`${cls} min-h-10 transition-transform duration-150 hover:-translate-y-px active:translate-y-0 md:min-h-8`} onClick={onClick} aria-label={label}>
       {icon}
       {children}
     </button>
@@ -69,14 +69,14 @@ export function Avatar({ name, size = 44 }: { name: string; size?: number }) {
   return (
     <span
       aria-hidden
-      className="inline-flex shrink-0 items-center justify-center rounded-full font-semibold"
+      className="inline-flex shrink-0 items-center justify-center rounded-full font-semibold tracking-tight"
       style={{
         width: size,
         height: size,
         fontSize: size * 0.36,
-        color: `oklch(0.9 0.1 ${hue})`,
-        background: `radial-gradient(circle at 30% 25%, oklch(0.5 0.12 ${hue} / 0.9), oklch(0.28 0.06 ${hue}))`,
-        boxShadow: `inset 0 0 0 1px oklch(0.9 0.1 ${hue} / 0.25)`,
+        color: `oklch(0.42 0.09 ${hue})`,
+        background: `oklch(0.93 0.045 ${hue})`,
+        boxShadow: `inset 0 0 0 1px oklch(0.42 0.09 ${hue} / 0.12)`,
       }}
     >
       {initials}
@@ -86,11 +86,11 @@ export function Avatar({ name, size = 44 }: { name: string; size?: number }) {
 
 export function Sheet({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   return (
-    <div className="fixed inset-0 z-[70] flex justify-end bg-bg-2/60 backdrop-blur-sm print:hidden" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
-      <div className={`rise h-full w-full overflow-y-auto border-l border-line-2 bg-surface p-6 pb-24 ${wide ? "max-w-3xl" : "max-w-xl"}`} onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-[70] flex justify-end bg-ink/15 backdrop-blur-[2px] print:hidden" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
+      <div className={`rise h-full w-full overflow-y-auto border-l border-line-2 bg-surface p-5 pb-24 ${wide ? "max-w-3xl" : "max-w-xl"}`} onClick={(e) => e.stopPropagation()}>
         <div className="mb-5 flex items-center justify-between gap-4">
-          <h2 className="text-2xl font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} className="flex size-12 items-center justify-center rounded-full border border-line-2 transition-colors hover:border-accent-line hover:text-accent" aria-label={`Close ${title}`}>
+          <h2 className="text-xl font-semibold">{title}</h2>
+          <button type="button" onClick={onClose} className="flex size-10 items-center justify-center rounded-full border border-line-2 transition-colors hover:border-accent-line hover:text-accent" aria-label={`Close ${title}`}>
             <X size={22} strokeWidth={1.75} />
           </button>
         </div>
@@ -102,15 +102,14 @@ export function Sheet({ title, onClose, children, wide }: { title: string; onClo
 
 export function Toggle({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex min-h-14 cursor-pointer items-center justify-between gap-4 border-b border-line py-3">
+    <label className="flex min-h-12 cursor-pointer items-center justify-between gap-4 border-b border-line py-2.5">
       <span>
         <span className="block font-medium">{label}</span>
-        {hint && <span className="block text-base text-ink-2">{hint}</span>}
+        {hint && <span className="block text-sm text-ink-3">{hint}</span>}
       </span>
       <span className="flex items-center gap-3">
-        <span className="w-8 text-right font-mono text-xs font-semibold text-ink-3">{checked ? "ON" : "OFF"}</span>
-        <input type="checkbox" role="switch" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-        <span aria-hidden className="relative h-7 w-12 rounded-full border border-line-2 bg-bg-2 transition-colors peer-checked:border-accent-line peer-checked:bg-accent-soft peer-focus-visible:outline-2 peer-focus-visible:outline-accent after:absolute after:top-1 after:left-1 after:size-[18px] after:rounded-full after:bg-ink-3 after:transition-all after:duration-200 peer-checked:after:left-[24px] peer-checked:after:bg-accent" />
+                <input type="checkbox" role="switch" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+        <span aria-hidden className="relative h-6 w-10 rounded-full border border-line-2 bg-bg-2 transition-colors peer-checked:border-accent-line peer-checked:bg-accent-soft peer-focus-visible:outline-2 peer-focus-visible:outline-accent after:absolute after:top-[3px] after:left-[3px] after:size-4 after:rounded-full after:bg-ink-3 after:transition-all after:duration-200 peer-checked:after:left-[19px] peer-checked:after:bg-accent" />
       </span>
     </label>
   );
@@ -122,17 +121,17 @@ export function Heading({ kicker, children, right, as: As = "h2", className = ""
     <div className={`flex flex-wrap items-end justify-between gap-3 ${className}`}>
       <div className="min-w-0">
         {kicker && <p className="label mb-1.5">{kicker}</p>}
-        <As className={As === "h1" ? "text-3xl font-semibold md:text-4xl" : "text-xl font-semibold"}>{children}</As>
+        <As className={As === "h1" ? "text-2xl font-semibold md:text-3xl" : "text-lg font-semibold"}>{children}</As>
       </div>
       {right}
     </div>
   );
 }
 
-const base = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 font-semibold transition-[transform,box-shadow,background-color,border-color,color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.97] disabled:pointer-events-none";
+const base = "inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 text-[0.93rem] font-semibold transition-[transform,box-shadow,background-color,border-color,color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.97] disabled:pointer-events-none";
 
 export const btn = {
-  primary: `${base} bg-accent text-on-accent shadow-[0_10px_30px_-12px_var(--accent)] hover:-translate-y-px hover:shadow-[0_16px_40px_-12px_var(--accent)] disabled:bg-surface-3 disabled:text-ink-3 disabled:shadow-none`,
-  secondary: `${base} border border-line-2 bg-surface-2/70 font-medium text-ink hover:-translate-y-px hover:border-accent-line hover:text-accent disabled:text-ink-3`,
-  quiet: "inline-flex min-h-12 items-center gap-2 rounded-full px-2 font-medium text-accent underline-offset-4 hover:underline",
+  primary: `${base} bg-accent text-on-accent shadow-[0_6px_16px_-8px_var(--accent)] hover:-translate-y-px hover:shadow-[0_10px_22px_-10px_var(--accent)] disabled:bg-surface-3 disabled:text-ink-3 disabled:shadow-none`,
+  secondary: `${base} border border-line-2 bg-surface font-medium text-ink hover:-translate-y-px hover:border-accent-line hover:text-accent disabled:text-ink-3`,
+  quiet: "inline-flex min-h-10 items-center gap-2 rounded-full px-2 text-[0.93rem] font-medium text-accent underline-offset-4 hover:underline",
 };
