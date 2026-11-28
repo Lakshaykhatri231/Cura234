@@ -1,0 +1,217 @@
+@import "tailwindcss";
+
+/*
+  Cura design tokens. Restrained palette: tinted neutrals plus one ink-indigo accent.
+  Colour carries meaning and is never the only signal:
+    accent = the mic, the primary action, focus
+    amber  = heard with low confidence, or waiting for an answer
+    danger = a safety flag or a conflict
+    ok     = confirmed and saved (always with a tick)
+*/
+:root {
+  --bg: oklch(0.985 0.004 272);
+  --surface: oklch(0.995 0.003 272);
+  --surface-2: oklch(0.965 0.006 272);
+  --line: oklch(0.9 0.008 272);
+  --ink: oklch(0.22 0.02 272);
+  --ink-2: oklch(0.42 0.015 272);
+  --ink-interim: oklch(0.54 0.01 272);
+  --accent: oklch(0.45 0.16 272);
+  --on-accent: oklch(0.985 0.004 272);
+  --accent-soft: oklch(0.94 0.03 272);
+  --amber-bg: oklch(0.95 0.06 85);
+  --amber-ink: oklch(0.45 0.12 65);
+  --danger: oklch(0.5 0.19 27);
+  --danger-soft: oklch(0.95 0.03 27);
+  --ok: oklch(0.45 0.12 155);
+  --ok-soft: oklch(0.95 0.03 155);
+  --dim: 1;
+}
+
+/* "Night ward": surfaces lighten as they rise, accent chroma drops. */
+[data-theme="night"] {
+  --bg: oklch(0.18 0.012 272);
+  --surface: oklch(0.22 0.014 272);
+  --surface-2: oklch(0.27 0.016 272);
+  --line: oklch(0.36 0.016 272);
+  --ink: oklch(0.92 0.008 272);
+  --ink-2: oklch(0.76 0.012 272);
+  --ink-interim: oklch(0.68 0.01 272);
+  --accent: oklch(0.76 0.11 272);
+  --on-accent: oklch(0.18 0.012 272);
+  --accent-soft: oklch(0.32 0.05 272);
+  --amber-bg: oklch(0.36 0.06 85);
+  --amber-ink: oklch(0.86 0.11 85);
+  --danger: oklch(0.74 0.14 27);
+  --danger-soft: oklch(0.3 0.05 27);
+  --ok: oklch(0.78 0.12 155);
+  --ok-soft: oklch(0.3 0.04 155);
+}
+[data-whisper="on"] {
+  --dim: 0.9;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-interim: var(--ink-interim);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-amber-bg: var(--amber-bg);
+  --color-amber-ink: var(--amber-ink);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+
+  --font-sans: "Anek Latin Variable", "Anek Devanagari Variable", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+
+  /* fixed rem scale: 14 / 16 / 18 / 20 / 24 / 32 / 44 */
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+  --text-4xl: 2.75rem;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 100%;
+}
+body {
+  font-size: 1.125rem; /* 18px: read at arm's length */
+  line-height: 1.5;
+}
+/* Whisper mode dims the page. Not a filter on body: that would break the fixed mic dock. */
+main {
+  opacity: var(--dim);
+}
+[data-theme="night"] body {
+  font-weight: 350;
+}
+h1, h2, h3 {
+  line-height: 1.2;
+}
+:lang(hi), .deva {
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+button, [role="button"], a, summary {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Small-caps style labels: speakers, section names, table heads */
+.label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* ---- transcript word treatments (never colour alone) ---- */
+.w-term {
+  font-weight: 500;
+  text-decoration: underline dotted var(--accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+.w-drug {
+  font-weight: 650;
+}
+.w-dose {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 0.92em;
+}
+.w-low {
+  background: var(--amber-bg);
+  color: var(--ink);
+  text-decoration: underline wavy var(--amber-ink);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+/* A changed fact flashes once, then keeps its "was ..." tag. */
+@keyframes flash {
+  from { background-color: var(--accent-soft); }
+  to { background-color: transparent; }
+}
+.flash {
+  animation: flash 600ms var(--ease-out-expo);
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.rise {
+  animation: rise 200ms var(--ease-out-expo);
+}
+
+/* Mic level: a ring driven by live input level. Silence = a still ring. */
+.mic-ring {
+  transform: scale(calc(1 + var(--level, 0) * 0.42));
+  opacity: calc(0.25 + var(--level, 0) * 0.75);
+  transition: transform 90ms linear, opacity 90ms linear;
+}
+.mic-bars {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flash, .rise {
+    animation: none;
+  }
+  .mic-ring {
+    display: none;
+  }
+  .mic-bars {
+    display: flex;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- print: A5 prescription only ---- */
+@page {
+  size: A5;
+  margin: 12mm;
+}
+@media print {
+  html, body {
+    background: white;
+    font-size: 11pt;
+  }
+  .rx-paper {
+    border: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+}
