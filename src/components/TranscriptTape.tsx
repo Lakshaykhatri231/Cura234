@@ -91,12 +91,32 @@ export function TranscriptTape({ lines, live, readOnly }: { lines: TranscriptLin
                 >
                   {SPEAKER_LABEL[l.speaker]}
                 </button>
-                <p
-                  className={`${side ? "text-muted line-through decoration-1" : ""} ${low ? "bg-amber-soft text-amber underline decoration-amber decoration-wavy underline-offset-4" : ""}`}
-                  title={low ? `Heard with low confidence (${Math.round(l.confidence * 100)}%)` : undefined}
-                >
-                  {emphasise(l.text)}
-                </p>
+                {l.words ? (
+                  // Per-word confidence is known: only the unsure words are amber.
+                  <p className={side ? "text-muted line-through decoration-1" : ""}>
+                    {l.words.map((w, i) =>
+                      w.conf < 0.8 ? (
+                        <span
+                          key={i}
+                          className="rounded-sm bg-amber-soft px-0.5 font-semibold tabular-nums text-amber underline decoration-amber decoration-wavy underline-offset-4"
+                          title={`Heard with low confidence (${Math.round(w.conf * 100)}%)${w.alts?.length ? `. Also possible: ${w.alts.filter((a) => a !== w.w.replace(/[.,?!]/g, "")).join(", ")}` : ""}`}
+                        >
+                          {w.w}
+                          <span className="sr-only"> (low confidence)</span>
+                        </span>
+                      ) : (
+                        <span key={i}>{emphasise(w.w)}</span>
+                      ),
+                    ).reduce<ReactNode[]>((acc, el, i) => (i ? [...acc, " ", el] : [el]), [])}
+                  </p>
+                ) : (
+                  <p
+                    className={`${side ? "text-muted line-through decoration-1" : ""} ${low ? "bg-amber-soft text-amber underline decoration-amber decoration-wavy underline-offset-4" : ""}`}
+                    title={low ? `Heard with low confidence (${Math.round(l.confidence * 100)}%)` : undefined}
+                  >
+                    {emphasise(l.text)}
+                  </p>
+                )}
               </div>
             </li>
           );

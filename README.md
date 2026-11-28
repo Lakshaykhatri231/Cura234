@@ -76,6 +76,12 @@ Tap the mic and speak, or type the same words in the box next to it. Typed words
 
 During a consultation, commands start with "Cura" so that normal speech is never mistaken for a command.
 
+### Demo mode (for a noisy room or bad Wi-Fi)
+
+Open **http://localhost:3000/?demo** (or press **Ctrl + .** for the Dev panel). Demo mode plays the scripted demo through the **same pipeline** as live speech: grey interim words, then the final line, the same grammar, safety layer and confirmations. Advance with **→** / **PageDown** (a presenter clicker works), let it auto-play, or pick **"When I stop talking"** so the scripted line appears each time you finish saying it. The Dev panel also shows what is real and what is simulated, can **simulate offline** (writes queue on the device, then sync, including one seeded conflict resolved with "Keep both"), and resets the demo data.
+
+Unanswered confirmations never save. After 10 s they show "Awaiting confirmation"; if another question comes along, the unanswered one moves to the **Awaiting confirmation** tray (bottom right). Say **"What's pending?"** to hear it again.
+
 ## Safety principles
 
 - Cura **never diagnoses, prescribes or invents**. Notes contain only what was said, and every line carries its source.

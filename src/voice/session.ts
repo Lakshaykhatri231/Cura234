@@ -17,6 +17,10 @@ export interface Pending {
   onChoice?: (option: string) => void | Promise<void>;
   /** Returns false when the reply could not be used. */
   onValue?: (text: string) => boolean | Promise<boolean>;
+  /** Unanswered questions with this set go to the "Awaiting confirmation" tray instead of vanishing. */
+  trayLabel?: string;
+  /** What kind of item it is ("vitals"), so the engine can reset any draft that belongs to it. */
+  tag?: string;
 }
 
 export interface Reply {
@@ -70,6 +74,14 @@ interface SessionState {
   /** Transcript lines to highlight (the sources of a tapped note line). */
   highlight: number[];
   undoStack: UndoEntry[];
+  /** Questions that got no answer in 10 s and were replaced by a newer one. Never saved. */
+  tray?: Pending[];
+  /** Simulated or real loss of network; writes queue on this device. */
+  offline?: boolean;
+  /** Demo mode: a scripted scenario feeds the same pipeline as the recogniser. */
+  demo?: boolean;
+  /** Live mic input level, 0..1, for the level ring. */
+  level?: number;
   set: (patch: Partial<SessionState>) => void;
 }
 
@@ -98,6 +110,10 @@ export const useSession = create<SessionState>((set) => ({
   declined: [],
   highlight: [],
   undoStack: [],
+  tray: [],
+  offline: false,
+  demo: false,
+  level: 0,
   set: (patch) => set(patch),
 }));
 

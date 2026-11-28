@@ -6,7 +6,7 @@ import { STATUS_LABELS, useSession, voiceStatus, type VoiceStatus } from "@/voic
 
 const TONE: Record<VoiceStatus, { mic: string; text: string }> = {
   off: { mic: "bg-sheet text-graphite border-graphite", text: "text-muted" },
-  listening: { mic: "bg-ink text-white border-ink animate-pulse-ring", text: "text-ink" },
+  listening: { mic: "bg-ink text-white border-ink", text: "text-ink" },
   processing: { mic: "bg-ink text-white border-ink", text: "text-ink" },
   confirm: { mic: "bg-amber text-white border-amber animate-pulse-ring", text: "text-amber" },
   awaiting: { mic: "bg-amber text-white border-amber", text: "text-amber" },
@@ -45,7 +45,7 @@ export function MicDock() {
   }
 
   return (
-    <div className="no-print dock-material fixed inset-x-0 bottom-0 z-20 border-t border-rule shadow-[0_-8px_24px_-18px_rgb(29_37_48/0.5)]">
+    <div data-mic-dock className="no-print dock-material fixed inset-x-0 bottom-0 z-20 border-t border-rule shadow-[0_-8px_24px_-18px_rgb(29_37_48/0.5)]">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 sm:gap-x-5 sm:py-3">
         <button
           type="button"
@@ -53,6 +53,8 @@ export function MicDock() {
           aria-pressed={s.micOn}
           aria-label={s.micOn ? "Turn microphone off" : "Turn microphone on"}
           className={`mic-press grid h-16 w-16 shrink-0 sm:h-[72px] sm:w-[72px] place-items-center rounded-full border-2 ${tone.mic}`}
+          // The ring follows the live input level: silence leaves it still, speech widens it.
+          style={status === "listening" ? { boxShadow: `0 0 0 ${3 + Math.round((s.level ?? 0) * 14)}px color-mix(in srgb, var(--color-ink) 22%, transparent)`, transition: "box-shadow 90ms linear" } : undefined}
         >
           <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <rect x="9" y="3" width="6" height="11" rx="3" />
@@ -66,6 +68,7 @@ export function MicDock() {
               {STATUS_LABELS[status]}
             </span>
             {status === "awaiting" && <span className="fade-in text-sm text-amber">Not saved until you answer.</span>}
+            {s.demo && <span className="text-sm font-semibold text-muted">Demo mode · scripted voice</span>}
             {s.interim && <span className="truncate text-muted italic">{s.interim}</span>}
           </div>
 

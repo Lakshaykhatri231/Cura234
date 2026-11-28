@@ -30,7 +30,22 @@ export type Intent =
   | { type: "resume" }
   | { type: "side-on" }
   | { type: "set-role"; role: "doctor" | "nurse" }
-  | { type: "edit-approved" };
+  | { type: "edit-approved" }
+  | { type: "pending" }
+  | { type: "fact-question"; topic: string };
+
+/** Things a clinician asks about that are records, not trends: "Any ECG?", "Allergies?" */
+const FACT_TOPICS: [string, string[]][] = [
+  ["allergies", ["allergy", "allergies", "allergic", "एलर्जी"]],
+  ["ECG", ["ecg", "ekg", "e c g", "ईसीजी"]],
+  ["X-ray", ["x ray", "xray", "x-ray", "एक्स रे"]],
+  ["USG", ["usg", "ultrasound", "sonography", "अल्ट्रासाउंड"]],
+  ["Echo", ["echo", "2d echo", "echocardiogram"]],
+  ["CBC", ["cbc", "blood count"]],
+  ["LFT", ["lft", "liver function"]],
+  ["MRI", ["mri"]],
+  ["CT", ["ct scan"]],
+];
 
 const WAKE = /^(?:(?:hey|hi|hello|ok|okay|हे|हाय|ओके)\s+)?(?:cura|kura|curra|kyura|qura|cure a|क्यूरा|कुरा|क्युरा|क्योरा)\b[\s,]*/;
 
@@ -115,6 +130,8 @@ export function parseCommand(text: string): Intent | null {
   if (hasAny(rest, ["undo", "undo karo", "wapas karo", "अनडू"])) return { type: "undo" };
   if (hasAny(rest, ["pause", "ruko", "ruk jao", "रुको", "पॉज़", "पॉज"])) return { type: "pause" };
   if (hasAny(rest, ["resume", "continue", "chalu karo", "jaari rakho", "रिज्यूम", "चालू करो"])) return { type: "resume" };
+  if (hasAny(rest, ["what's pending", "whats pending", "what is pending", "pending", "kya baaki hai", "kya pending hai", "baaki kya hai", "क्या बाकी है", "पेंडिंग"])) return { type: "pending" };
+  if (hasAny(rest, ["back to patient", "wapas patient", "मरीज़ पर वापस"])) return { type: "resume" };
   if (hasAny(rest, ["side conversation", "side baat", "ignore this", "ye mat likhna"])) return { type: "side-on" };
   if (hasAny(rest, ["repeat", "repeat that", "dobara bolo", "phir se bolo", "phir se", "दोबारा बोलो", "रिपीट"])) return { type: "repeat" };
   if (hasAny(rest, ["read in hindi", "hindi mein padho", "hindi mein batao", "hindi mein bolo", "hindi", "हिंदी में पढ़ो", "हिंदी में बोलो", "हिंदी"])) return { type: "read-hindi" };
@@ -142,6 +159,12 @@ export function parseCommand(text: string): Intent | null {
   }
 
   if (hasAny(rest, ["approve", "approved", "approve karo", "save", "save karo", "save record", "final karo", "अप्रूव", "सेव", "सेव करो"])) return { type: "approve" };
+
+  // "Any ECG?", "Allergies?", "Last X-ray?": a records lookup, never a guess.
+  if (rest.split(" ").length <= 6 && !/\d/.test(rest)) {
+    const topic = FACT_TOPICS.find(([, words]) => hasAny(rest, words))?.[0];
+    if (topic) return { type: "fact-question", topic };
+  }
 
   // A dictation carries numbers ("BP 130 over 85"); a history question
   // ("how has BP changed") names the vital but gives no value.

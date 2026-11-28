@@ -10,6 +10,8 @@ import "@fontsource/ibm-plex-sans-devanagari/500.css";
 import "@fontsource/ibm-plex-sans-devanagari/600.css";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
+import { DevPanel } from "@/components/DevPanel";
+import { StatusTray } from "@/components/StatusTray";
 
 export const metadata: Metadata = {
   title: "Cura",
@@ -26,7 +28,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full">
-        <AppShell>{children}</AppShell>
+        <AppShell>
+          {children}
+          <StatusTray />
+          <DevPanel />
+        </AppShell>
       </body>
     </html>
   );

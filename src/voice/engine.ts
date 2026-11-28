@@ -17,6 +17,8 @@ import { guessSpeaker, parseChoice, parseCommand, parseYesNo, stripWake, type In
 import { USERS, useSession, type Pending } from "@/voice/session";
 import { stt } from "@/voice/stt";
 import { chime, speak, stopSpeaking } from "@/voice/tts";
+import { startMeter, stopMeter } from "@/voice/meter";
+import { enqueueSync } from "@/lib/sync/queue";
 import type { Confirmation, Encounter, Medicine, Patient } from "@/types";
 
 type Source = "voice" | "typed";
@@ -59,9 +61,20 @@ function clearPending() {
   set({ pending: null });
 }
 
+/**
+ * An unanswered question that is about to be replaced goes to the
+ * "Awaiting confirmation" tray, still unsaved, so it can be answered later.
+ */
+function shelve(p: Pending | null) {
+  if (!p?.trayLabel || !p.onYes) return;
+  if (p.tag === "vitals") vitalsDraft = null;
+  set({ tray: [...(S().tray ?? []).filter((t) => t.id !== p.id), { ...p, timedOut: true }] });
+}
+
 /** Asks and waits. After 10 s of silence the item is marked "awaiting"; it is never auto-confirmed. */
 async function ask(p: Omit<Pending, "id" | "timedOut">, hi?: string) {
   window.clearTimeout(confirmTimer);
+  shelve(S().pending);
   const pending: Pending = { ...p, id: uid("ask"), timedOut: false };
   set({ pending });
   await say(p.prompt, hi);
@@ -94,6 +107,35 @@ export async function answerChoice(option: string) {
   await p.onChoice(option);
 }
 
+/** Re-asks the oldest unanswered item in the tray ("What's pending?"). */
+export async function askPending(id?: string) {
+  const tray = S().tray ?? [];
+  const item = id ? tray.find((t) => t.id === id) : tray[0];
+  if (!item) return say("Nothing is pending.", "कुछ भी बाकी नहीं है।");
+  set({ tray: tray.filter((t) => t.id !== item.id) });
+  const { prompt, kind, options, onYes, onNo, onChoice, onValue, trayLabel, tag } = item;
+  if (tray.length > 1 && !id) await say(`${tray.length} items pending. First one.`, `${tray.length} चीज़ें बाकी हैं। पहली।`);
+  await ask({ prompt, kind, options, onYes, onNo, onChoice, onValue, trayLabel, tag });
+}
+
+/** Tap on "Confirm" in the tray. The tray shows the full read-back next to the button. */
+export async function confirmFromTray(id: string) {
+  const tray = S().tray ?? [];
+  const item = tray.find((t) => t.id === id);
+  if (!item?.onYes) return;
+  set({ tray: tray.filter((t) => t.id !== id) });
+  await item.onYes("tap");
+}
+
+export async function discardFromTray(id: string) {
+  const tray = S().tray ?? [];
+  const item = tray.find((t) => t.id === id);
+  if (!item) return;
+  set({ tray: tray.filter((t) => t.id !== id) });
+  await audit(actor(), { action: "confirmation.discard", patientId: S().patient?.id, detail: `Discarded without saving: ${item.trayLabel}` });
+  await say("Discarded. Not saved.", "हटा दिया। सेव नहीं हुआ।");
+}
+
 async function answerPending(text: string, source: Source) {
   const p = S().pending!;
   if (p.kind === "yesno") {
@@ -103,6 +145,7 @@ async function answerPending(text: string, source: Source) {
     // A command instead of an answer ("change dose to 500 mg"): the question lapses unsaved.
     const intent = parseCommand(text);
     if (intent) {
+      shelve(p);
       clearPending();
       return run(intent, source);
     }
@@ -125,12 +168,21 @@ async function answerPending(text: string, source: Source) {
 
 export function startMic() {
   const s = S();
+  // Demo mode: the scenario player feeds the pipeline; the mic only drives the level ring
+  // (and, in voice-keyed mode, tells the player when the presenter stopped talking).
+  if (s.demo) {
+    set({ micOn: true, error: null, paused: false });
+    chime(true);
+    void startMeter();
+    return;
+  }
   if (!stt.supported) {
     set({ sttSupported: false, error: "Speech recognition needs Chrome or Edge. Type your words below instead." });
     return;
   }
   set({ micOn: true, error: null, paused: false });
   chime(true);
+  void startMeter();
   stt.start(s.lang, {
     onInterim: (text) => set({ interim: text }),
     onFinal: (text, confidence) => {
@@ -148,6 +200,7 @@ export function startMic() {
 
 export function stopMic() {
   stt.stop();
+  stopMeter();
   stopSpeaking();
   chime(false);
   set({ micOn: false, listening: false, interim: "" });
@@ -286,6 +339,10 @@ async function run(intent: Intent, source: Source): Promise<void> {
       return say("Side conversation. Not in notes. Say Cura, resume.");
     case "edit-approved":
       return reopenApproved();
+    case "pending":
+      return askPending();
+    case "fact-question":
+      return factAnswer(intent.topic);
   }
 }
 
@@ -400,6 +457,13 @@ export async function startConsultation() {
   await say("Consultation started. I'm listening.", "कंसल्टेशन शुरू। मैं सुन रहा हूँ।");
 }
 
+/** Set by the demo scenario player: who said the next line and how sure each word was. */
+type LineHint = { speaker?: Encounter["transcript"][number]["speaker"]; words?: Encounter["transcript"][number]["words"] };
+let lineHint: LineHint | null = null;
+export function setLineHint(hint: LineHint | null) {
+  lineHint = hint;
+}
+
 let structureTimer: number | undefined;
 let wordsSinceStructure = 0;
 let structureSeq = 0;
@@ -408,7 +472,10 @@ async function addLine(text: string, confidence: number) {
   const s = S();
   if (!s.enc) return;
   const idx = s.enc.transcript.length;
-  const line = { idx, text, speaker: s.sideMode ? ("side" as const) : guessSpeaker(text), confidence, at: Date.now() };
+  const hint = lineHint;
+  lineHint = null;
+  const speaker = s.sideMode ? ("side" as const) : (hint?.speaker ?? guessSpeaker(text));
+  const line = { idx, text, speaker, confidence, at: Date.now(), ...(hint?.words ? { words: hint.words } : {}) };
   const enc: Encounter = { ...s.enc, transcript: [...s.enc.transcript, line] };
   set({ enc });
   void saveDraft(enc); // never lose what was said
@@ -724,18 +791,43 @@ async function addMedicine(text: string) {
 export async function approve(by: "voice" | "tap" = "tap") {
   const s = S();
   const enc = s.enc;
+  // Checked first, for voice and touch alike: a nurse never approves.
+  if (s.role !== "doctor") {
+    await audit(actor(), { action: "encounter.approve.denied", patientId: enc?.patientId ?? s.patient?.id, resourceId: enc?.id, detail: "Approval refused: nurse role" });
+    return say("Only a doctor can approve prescriptions.", "प्रिस्क्रिप्शन सिर्फ़ डॉक्टर अप्रूव कर सकते हैं।");
+  }
   if (!enc) return say("Nothing to approve.");
   if (enc.status === "approved") return say("Already approved.", "पहले से अप्रूव्ड है।");
   if (enc.status === "recording") return say("Say Cura, end consultation first.");
-  if (s.role !== "doctor") return say("Only a doctor can approve.");
   // Medicines that were never read back must be heard first.
   const unheard = enc.medicines.filter((m) => m.status === "draft" && !s.declined.includes(m.id));
   if (unheard.length) {
     await say("First, the medicines.", "पहले दवाएँ।");
     return reviewNext();
   }
+  const confirmedCount = enc.medicines.filter((m) => m.status === "confirmed").length;
+  const name = s.patient?.name ?? "this patient";
+  const what = confirmedCount === 0 ? "the note" : `${confirmedCount} medicine${confirmedCount === 1 ? "" : "s"}`;
+  // Approval is never by timeout and never implied: one more read-back, one more Haan.
+  void by;
+  await ask(
+    {
+      kind: "yesno",
+      prompt: `Approve ${what} for ${name}? Say Haan.`,
+      onYes: (by2) => finishApproval(by2),
+      onNo: () => say("Not approved. Still a draft.", "अप्रूव नहीं हुआ। अभी ड्राफ्ट है।"),
+    },
+    `${name} के लिए ${confirmedCount} दवाएँ अप्रूव करें? हाँ कहिए।`,
+  );
+}
+
+async function finishApproval(by: "voice" | "tap") {
+  const s = S();
+  const enc = s.enc;
+  if (!enc || enc.status === "approved" || s.role !== "doctor") return;
   const left = enc.medicines.filter((m) => m.status === "draft").length;
   const approved = await approveEncounter(enc, actor(), confirmation(by));
+  void enqueueSync({ entity: "encounter", entityId: approved.id, patientId: approved.patientId, label: `Approved note: ${s.patient?.name ?? approved.patientId}` });
   set({ enc: approved, focusMedId: null, undoStack: [] });
   flashSaved();
   await say(
@@ -803,8 +895,11 @@ async function recordVitals(heard: ParsedVitals) {
     {
       kind: "yesno",
       prompt: `Noted: ${vitalsReadBack(merged)}. Confirm?`,
+      trayLabel: `${patient.name}: ${vitalsReadBack(merged)}`,
+      tag: "vitals",
       onYes: async (by) => {
-        await saveVitals(patient, merged, actor(), confirmation(by));
+        const rec = await saveVitals(patient, merged, actor(), confirmation(by));
+        void enqueueSync({ entity: "vitals", entityId: rec.id, patientId: patient.id, label: `Vitals: ${vitalsReadBack(merged)}` });
         vitalsDraft = null;
         flashSaved();
         await say("Saved.", "सेव हो गया।");
@@ -834,3 +929,29 @@ async function historyAnswer(query: HistoryQuery) {
   await say(answer.text, answer.found ? undefined : "रिकॉर्ड में नहीं मिला।");
 }
 
+// ---------- record lookups ----------
+
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+
+/** "Any ECG?" is answered from saved records only. Missing means "Not found in records." */
+async function factAnswer(topic: string) {
+  const s = S();
+  if (!s.patient) return say("Open a patient first.", "पहले मरीज़ खोलिए।");
+  if (s.consulting) return say("End the consultation first.");
+  const p = s.patient;
+  await audit(actor(), { action: "history.query", patientId: p.id, detail: `Asked: ${topic}` });
+  if (topic === "allergies") {
+    return p.allergies.length ? say(`Recorded allergies: ${p.allergies.join(", ")}.`) : say("No allergies recorded.", "कोई एलर्जी दर्ज नहीं है।");
+  }
+  const needle = topic.toLowerCase();
+  const labs = (await db.labs.where("patientId").equals(p.id).toArray()).filter((l) => l.test.toLowerCase() === needle).sort((a, b) => a.date.localeCompare(b.date));
+  const last = labs[labs.length - 1];
+  if (last) return say(`Last ${topic}: ${last.value} ${last.unit}, ${shortDate(last.date)}. Source: ${last.source}.`);
+  const encs = await db.encounters.where("patientId").equals(p.id).toArray();
+  const advised = encs
+    .filter((e) => e.status === "approved" && e.note.plan.some((i) => i.text.toLowerCase().includes(needle)))
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .pop();
+  if (advised) return say(`${topic} advised on ${shortDate(advised.date)}. No result in records.`);
+  return say("Not found in records.", "रिकॉर्ड में नहीं मिला।");
+}
