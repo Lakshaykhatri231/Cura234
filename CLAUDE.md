@@ -1,0 +1,196 @@
+# CLAUDE.md
+
+Instructions for every Claude Code session working on this repo. **Read this file fully at the start of every session.**
+
+This is a **hackathon project built by a team of 3 developers, each running their own Claude Code session, all pushing to the same repo at the same time.** Speed matters more than polish, but never at the cost of breaking a teammate's work or losing their commits.
+
+---
+
+## 1. What we are building
+
+**Cura** is a voice-first clinical assistant for doctors in busy Indian OPDs and nurses in hospital wards. It runs on phones, tablets and clinic PCs. Speaking comes before typing: one large mic button, minimal navigation.
+
+- **Doctors** talk to the patient normally (English, Hindi or Hinglish). Cura transcribes the consultation live and turns it into structured clinical notes and a prescription draft. The doctor reviews and approves it by voice ("Haan"). Doctors can also ask about history by voice, e.g. "How has BP changed over six months?", and get an answer with dates, sources and a chart.
+- **Nurses** dictate vitals, symptoms, observations and medication updates ("Record BP 130 over 85, temperature 99, pulse 82"). Cura reads them back and saves them only after confirmation.
+
+**Goal:** give doctors back the 20–30% of their time lost to documentation and searching records, so they keep eye contact with the patient instead of writing.
+
+### Tech stack (fixed, do not swap without the team agreeing)
+1. React + TypeScript + Vite, Tailwind CSS, installable PWA
+2. Web Speech API `SpeechRecognition` (continuous, `interimResults: true`, `en-IN` / `hi-IN`) for live transcription; `SpeechSynthesis` for spoken replies
+3. An LLM API turns transcripts into structured JSON notes, using **only what was said**
+4. IndexedDB via Dexie for offline storage and the sync queue; Recharts for charts
+5. Anything the browser can't do (noise suppression, speaker detection, server sync) is **simulated**
+
+### Screens
+1. **Patient dashboard**: today's patients, search, latest vitals, alerts
+2. **Live consultation**: big mic, streaming transcript, notes building alongside
+3. **Prescription review and approval**: medicines, doses, flags, Approve button
+4. **Patient history**: timeline, reports, trend charts
+5. **Nurse observations + audit log**
+
+### The voice flow (demo script, build toward this)
+1. **Wake:** tap the mic or say "Hey Cura". A chime plays and the mic pulses.
+2. **Open patient:** "Hey Cura, open Ramesh Sharma" → "Ramesh Sharma, 54, male. Correct?" If there are duplicates: "Two patients named Ramesh Sharma. Age or patient ID?"
+3. **Start consultation:** "Consultation started. I'm listening." Live transcript: interim words in grey, final words in black, auto-scroll, each line labelled Doctor / Patient / Unclear. If a later statement changes an earlier fact ("fever 5 days" after "3 days"), update that draft field, highlight it and log the old value. Medicine changes still need confirmation.
+4. **End consultation:** "Notes ready. Two medicines drafted. Review now?" Structure: chief complaint, symptoms, history, examination, diagnosis *as stated*, treatment plan, follow-up. "Bukhar teen din se hai, body ache, no cough" → "Fever for 3 days, myalgia, no cough."
+5. **Edit by voice:** "Change dose to 500 mg" → read back "Augmentin 625 mg, twice daily, five days. Confirm?" → "Haan" → "Saved."
+6. **History:** "How has BP changed over six months?" → "BP rose from 128/82 in May to 142/90 in October. Chart on screen," with dates and source reports. If the data is missing: "Not found in records."
+7. **Nurse:** "Record BP 130 over 85, temperature 99, pulse 82" → "Noted: BP 130/85 mmHg, temperature 99°F, pulse 82 per minute. Confirm?"
+8. **Hands-free commands:** Next patient, Repeat that, Confirm/Haan, Cancel/Nahi, Undo, Pause, Resume, Save, Print prescription, Read in Hindi. Each one gets a one-line acknowledgement ("Undone: dose change.").
+
+### UI requirements
+- Final transcript text appears within 1.5 s of speech ending.
+- Highlight medical terms. Show words below 80% confidence in **amber**. Emphasise drug names and doses.
+- Always show the current state: listening, processing, awaiting confirmation, saved, offline, pending sync.
+- Cura's spoken and on-screen replies are **short**, in the user's preferred language.
+- Every important action has a voice equivalent. Touch is the fallback, not the main path.
+- 5 mock patients in local JSON, with 6 months of English and Hindi records. Include two patients named Ramesh Sharma for the duplicate flow.
+- Role-based access: doctor vs nurse.
+
+### Language handling
+- English, Hindi and Hinglish (expandable later to Tamil, Telugu, Bengali, Marathi). Users switch language mid-sentence: "Patient ko Dolo 650 TDS dena hai" must work without forcing one language.
+- Keep English medical terms as they are. Offer Hindi in Roman or Devanagari script.
+- Know Indian medical vocabulary: CBC, LFT, KFT, HbA1c, ECG; BP, HR, SpO2, OD, BD, TDS; Dolo 650, Pantop, Augmentin, metformin, etc.
+- Remove filler words. Keep a personal medical dictionary per user, and update it only with the user's permission.
+
+---
+
+## 2. Safety rules (non-negotiable, applies to every feature)
+
+These are the product's core promise. Never write code that breaks them, even for a quick demo.
+
+1. **Cura never diagnoses, never prescribes, never invents.** Notes contain only what was said. The diagnosis field is "as stated by the doctor".
+2. **No medicine, dose or vital is saved without a spoken read-back and explicit confirmation** ("Haan" / "Confirm" / tap).
+3. **Unanswered confirmations stay unsaved.** After 10 s of silence, show "Awaiting confirmation". Never auto-confirm.
+4. **Never silently substitute sound-alike drugs** (Losar/Lasix, metformin/metoprolol). Ask: "Did you say Losar or Lasix?"
+5. **Flag ambiguous doses, decimals, units and frequencies** for confirmation (5 mg vs 50 mg, 0.5 vs 5).
+6. **Patient records may help recognition but are never proof of what was said.**
+7. **Approved records are read-only** unless the clinician explicitly authorises an edit. Every change goes to the audit log.
+8. **Side conversations** (the doctor turns to a nurse or another patient) are labelled "Side conversation" and kept out of this patient's notes.
+9. **Never lose clinical data.** Work offline-first. Writes go to IndexedDB and the sync queue. A sync conflict keeps both versions and never overwrites.
+10. **Ask to repeat only the uncertain part** ("Please repeat the dose"), not the whole sentence.
+
+---
+
+## 3. Multi-person git workflow (MANDATORY)
+
+Three Claude Code sessions are pushing to `main` at the same time. Follow this exactly.
+
+### 3.1 Start of every session
+```bash
+git pull --rebase --autostash
+npm install            # only if package.json / package-lock.json changed in the pull
+```
+Then read `git log --oneline -15` to see what teammates did since your last session, and re-read this file if it changed.
+
+### 3.2 Before starting ANY task
+1. `git pull --rebase --autostash`
+2. Check that nobody else is already working on it (see section 4, "Who owns what"). If the task touches a teammate's area, say so to your user before you start.
+
+### 3.3 While working: small commits, push immediately
+- Work directly on `main`. This is rapid prototyping; feature branches add merge overhead we don't need. A risky experiment that might break the app is the exception: use a branch `feat/<name>`, then merge it back fast.
+- **Commit every working increment** (roughly every 15–30 min, or after each sub-feature). Small commits make conflicts small.
+- **Push right after every commit.** Unpushed work is invisible to teammates and guarantees bigger conflicts later.
+- The sync loop to run every time:
+  ```bash
+  git add <specific files>          # never `git add -A` blindly; check `git status` first
+  git commit -m "area: short description"
+  git pull --rebase --autostash
+  npm run build                     # must pass before pushing (use typecheck/lint too once they exist)
+  git push
+  ```
+- If `git push` is rejected (a teammate pushed first): `git pull --rebase --autostash`, re-run the build, push again. Repeat until it goes through. **Never force-push.**
+- Commit message format: `area: what changed`, e.g. `voice: add whisper mode`, `rx: flag sound-alike drugs`, `history: BP trend chart`, `fix: build error after merge`. No AI attribution trailers or footers.
+
+### 3.4 Resolving merge conflicts yourself
+Teammates are busy. **Resolve minor conflicts on your own without asking**, then build, then push. Rules:
+
+| Conflict type | What to do |
+|---|---|
+| Both sides added different lines (imports, routes, list items, exports, CSS classes, mock data entries, deps) | **Keep both.** Union them, remove duplicates. |
+| `package.json` dependencies | Union of both sides. If the same package has two versions, take the higher one. |
+| `package-lock.json` | Never hand-merge it. Resolve `package.json` first, then take either side of the lockfile (e.g. `git checkout --ours package-lock.json`), run `npm install` to regenerate it, then `git add package-lock.json`. |
+| Formatting / whitespace only | Take upstream's version. |
+| Docs / task notes | Union both sides. |
+| A teammate's file you only touched slightly | Keep their version and re-apply your small change on top. |
+| Same function changed differently on both sides | Read both. If the intent is clearly compatible, merge the logic by hand. If you're unsure, **stop and ask your user**, and show both versions. |
+| Shared types / DB schema conflict | Merge so that both sides' fields exist. Never delete a field a teammate added. |
+| Teammate deleted something you changed (or the other way round) | **Ask your user.** Don't silently resurrect or delete it. |
+
+During a rebase: resolve → `git add <file>` → `git rebase --continue`. If a rebase becomes a mess, `git rebase --abort` and try again with `git pull --no-rebase` (a merge commit is fine).
+
+**After every conflict resolution:** run the build. If it fails because of the merge (missing import, renamed symbol, duplicate declaration), fix it. That counts as part of the resolution. Then tell your user in one line what you resolved, e.g. "Merged routes: kept both your History route and Dev B's Review route."
+
+### 3.5 Never do this
+- `git push --force` / `--force-with-lease` on `main`
+- `git reset --hard` on commits that are already pushed, or `git commit --amend` on pushed commits
+- `git rebase -i` on pushed history
+- Delete, rename or move a teammate's files or folders without asking
+- Reformat or "clean up" files you don't own (it creates conflicts for nothing)
+- Mass renames, project-wide find/replace, or auto-fixing lint across the whole repo
+- Upgrade major versions of dependencies, run `npm audit fix --force`, or swap libraries
+- Commit `node_modules/`, `dist/`, `.env*` files or real API keys
+- Leave `main` broken. If you pushed something that breaks the build, fixing it is your top priority.
+
+### 3.6 If a pull breaks the app
+1. Run the build and read the error.
+2. A trivial break (missing import, typo, type mismatch at the seam between two features): fix it, commit as `fix: ...`, push.
+3. A teammate's feature is fundamentally broken: don't rewrite it. Tell your user what's broken and in which file, so they can ping the owner.
+
+---
+
+## 4. Avoiding conflicts in the first place
+
+### 4.1 Who owns what
+To keep three sessions from editing the same files, split the work by **area**. Agree on names in the team chat, then write them here in the first commit after the split:
+
+| Area | Owner | Covers |
+|---|---|---|
+| **A: Voice engine** | _TBD_ | Speech recognition wrapper, wake word, chime, SpeechSynthesis replies, command grammar (Hinglish yes/no, undo, pause...), confirmation with 10 s timeout, medical vocabulary + sound-alike list, mic button, live transcript component, nurse screen (vitals parsing + read-back) |
+| **B: Consultation + prescription** | _TBD_ | Live consultation screen, transcript → LLM → structured note, prescription draft, medicine safety flags, voice edits + read-back, approval flow, print view |
+| **C: Data + dashboard + history** | _TBD_ | Dexie schema, mock patient JSON, dashboard, patient history timeline, trend charts, history Q&A by voice, audit log, roles (doctor/nurse), offline + sync queue + badges, PWA setup |
+
+- Work inside your own area's files. If you must change another area's file, keep the change **minimal**, commit it **separately** with a clear message, and push it **immediately**.
+- **Exactly one person scaffolds the project** (Vite + Tailwind + PWA + folder structure). Everyone else waits for that push and pulls before writing any code. **Never re-run a scaffolder** (`npm create vite` etc.) if `package.json` already exists.
+
+### 4.2 Shared files (merge hotspots)
+These get touched by everyone. Handle them with extra care:
+- **Shared types** (e.g. `src/types/`): only **add** fields, and make new fields **optional** so nobody else's code breaks. Never rename or remove a field without asking the team.
+- **DB schema (Dexie):** never edit an existing `version(n)` block. Add a new `version(n+1)` block, because teammates' browsers already have the old schema.
+- **Routes / navigation / app shell:** add one line per screen. Don't reorder or reformat.
+- **Mock data JSON:** append new records at the end. Don't reorder or regenerate the whole file.
+- **Vocabulary lists** (medicines, abbreviations, sound-alikes): append-only.
+- **`package.json`:** when adding a dependency, put it in its own commit (`deps: add recharts`) and push right away so others pull it early. Mention it to your user so the team knows to run `npm install`.
+- **`CLAUDE.md` / `README.md`:** small, focused edits only. Pull right before you edit and push right after.
+
+### 4.3 Integrate through interfaces
+Build against agreed contracts (shared types, the voice hook API, DB tables) rather than reaching into another area's internals. If you need something from another area that doesn't exist yet, **write a small stub with the agreed signature** and a `TODO(owner)` comment, so you're not blocked and the owner can fill it in.
+
+---
+
+## 5. Coding conventions
+- TypeScript strict, functional React components with hooks, Tailwind utility classes (no separate CSS files unless needed).
+- Path alias `@/` → `src/`.
+- One screen per file in `src/screens/`. Reusable UI goes in `src/components/`, voice code in `src/voice/`, data/LLM/sync in `src/lib/`, types in `src/types/`.
+- UI copy: short, plain, bilingual where it matters. Cura's spoken replies stay under ~12 words.
+- Mobile-first layout. It has to work on a phone held in one hand and on a clinic PC.
+- Accessibility: buttons have labels, live regions for transcript and replies, visible focus, large touch targets (the mic is at least 64 px).
+- Every write of clinical data must: be confirmed (where required), be written to IndexedDB, add an audit-log entry and enqueue a sync item.
+- No secrets in code. The LLM key goes in `.env.local` (gitignored); commit only `.env.example`. With no key, the app should fall back to a simulated LLM so the demo still runs offline.
+- Speech recognition works only in Chrome/Edge, on `localhost` or HTTPS. Always provide a typed-input fallback that goes through the same command pipeline, for demos and testing.
+
+## 6. Definition of done (per feature)
+1. The voice path works, and the touch fallback works.
+2. The safety rules in section 2 hold.
+3. The build passes, and there are no console errors on the main flow.
+4. Pulled, rebased and pushed, so `main` is green.
+5. Tell your user in one line what's done and what's left.
+
+## 7. Commands
+Fill these in once the project is scaffolded:
+```bash
+npm install
+npm run dev        # http://localhost:5173 (use Chrome/Edge for the mic)
+npm run build      # must pass before every push
+```
