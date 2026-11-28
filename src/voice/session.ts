@@ -80,7 +80,7 @@ export interface Session {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  lang: "en", sttLang: "en-IN", script: "deva", wake: false, whisper: false, night: false,
+  lang: "en", sttLang: "en-IN", script: "deva", wake: false, whisper: false, night: true,
   demo: false, forceMock: false, simulateOffline: false, threshold: 0.8,
   showLineIds: true, showRaw: false, voiceKeyed: false, ttsVoice: "",
 };
