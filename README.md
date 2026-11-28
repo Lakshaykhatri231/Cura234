@@ -56,7 +56,7 @@ All optional. Every variable is listed in [`.env.example`](.env.example).
 
 ## Try the main flow (about 3 minutes)
 
-**Fastest way:** sign in as Dr. Ananya Rao (any 4-digit PIN), then press **Play guided demo** on the dashboard. Demo mode plays the script below through the *same* pipeline as live speech; press the **Say: "…"** button (or the → key) for each line, or **Auto-play**. No microphone is needed.
+**Fastest way:** sign in as Dr. Ananya Rao (any 4-digit PIN), then press **Play guided demo** on the dashboard. Demo mode plays the script below through the *same* pipeline as live speech; press the **Say: "…"** button (or → / PageDown, so a presenter clicker works) for each line, or **Auto-play**. No microphone is needed. Opening **http://localhost:3000/?demo** also turns Demo mode on.
 
 **Live voice:** tap the mic and speak, or type the same words in the box next to it. Typed words take exactly the same path as spoken ones.
 

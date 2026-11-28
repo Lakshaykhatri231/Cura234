@@ -115,7 +115,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const conflicts = useLiveQuery(() => db.syncQueue.where("status").equals("conflict").count(), []) ?? 0;
 
   useEffect(() => {
-    void Promise.resolve(useSession.persist.rehydrate()).then(() => useSession.setState({ hydrated: true, online: navigator.onLine }));
+    void Promise.resolve(useSession.persist.rehydrate()).then(() => {
+      useSession.setState({ hydrated: true, online: navigator.onLine });
+      // http://localhost:3000/?demo turns Demo mode on (handy for a noisy room or bad Wi-Fi).
+      if (new URLSearchParams(window.location.search).has("demo")) useSession.getState().setSettings({ demo: true });
+    });
     void ensureSeeded();
     meter.onNoisy((noisy) => useSession.setState({ noisy }));
     // Voice-keyed demo: the presenter says the line, the script advances when they stop.
@@ -176,7 +180,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         e.preventDefault();
         document.getElementById("type-box")?.focus();
       }
-      if (e.key === "ArrowRight" && st.settings.demo) void demoNext();
+      if ((e.key === "ArrowRight" || e.key === "PageDown") && st.settings.demo) void demoNext(); // PageDown = presenter clicker
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
