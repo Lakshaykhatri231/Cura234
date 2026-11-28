@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+/*
+  Cura's look is the OPD desk: a pale-green case paper that fills in with
+  ballpoint-blue writing. Colour carries meaning and nothing else:
+    ink    = something Cura wrote from speech
+    green  = confirmed and saved
+    amber  = heard with low confidence, or waiting for an answer
+    stamp  = a safety flag
+*/
+@theme {
+  --color-desk: #e6ede6;
+  --color-paper: #f2f6f1;
+  --color-sheet: #fbfdfa;
+  --color-rule: #c5d3c8;
+  --color-graphite: #1d2530;
+  --color-muted: #55645b;
+  --color-ink: #1b3fa0;
+  --color-ink-soft: #e4eaf8;
+  --color-register: #0e6b4f;
+  --color-register-soft: #dcefe6;
+  --color-amber: #b86e00;
+  --color-amber-soft: #fbeed3;
+  --color-stamp: #c2261c;
+  --color-stamp-soft: #fbe3e0;
+
+  --font-display: "Anek Latin Variable", "Anek Devanagari Variable", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", "IBM Plex Sans Devanagari", system-ui, sans-serif;
+
+  --animate-stamp: stamp 420ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  --animate-pulse-ring: pulse-ring 1.6s ease-out infinite;
+
+  @keyframes stamp {
+    0% { opacity: 0; transform: rotate(-9deg) scale(2.2); }
+    60% { opacity: 1; transform: rotate(-9deg) scale(0.94); }
+    100% { opacity: 1; transform: rotate(-9deg) scale(1); }
+  }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); }
+    100% { box-shadow: 0 0 0 22px color-mix(in srgb, currentColor 0%, transparent); }
+  }
+}
+
+html {
+  background: var(--color-desk);
+}
+
+body {
+  background: var(--color-desk);
+  color: var(--color-graphite);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* Headings and the voice state use the condensed display face. */
+.display {
+  font-family: var(--font-display);
+  font-stretch: 82%;
+  letter-spacing: -0.005em;
+  line-height: 1.1;
+}
+
+/* The case paper: one sheet with a ruled left margin, like the printed OPD form. */
+.sheet {
+  background: var(--color-sheet);
+  border: 1px solid var(--color-rule);
+  box-shadow: 0 1px 0 #fff inset, 0 10px 24px -18px rgb(29 37 48 / 0.45);
+}
+
+/* Form cells on the case paper header: label above, value on a ruled line. */
+.cell {
+  border-bottom: 1px solid var(--color-rule);
+  padding: 0.35rem 0 0.3rem;
+}
+.cell-label {
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Print: only the prescription sheet, no app chrome. */
+@media print {
+  html, body { background: #fff; }
+  .no-print { display: none !important; }
+  .sheet { border: none; box-shadow: none; }
+  main { padding: 0 !important; }
+}
