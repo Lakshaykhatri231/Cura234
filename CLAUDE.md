@@ -50,13 +50,15 @@ If you're unsure whether to build something, ask: "Does it make the 3-minute dem
 
 **Goal:** give doctors back the 20–30% of their time lost to documentation and searching records, so they keep eye contact with the patient instead of writing.
 
-### Tech stack (fixed, do not swap without the team agreeing)
-1. React + TypeScript + Vite, Tailwind CSS, installable PWA
-2. Web Speech API `SpeechRecognition` (continuous, `interimResults: true`, `en-IN` / `hi-IN`) for live transcription; `SpeechSynthesis` for spoken replies
-3. An LLM API turns transcripts into structured JSON notes, using **only what was said**
-4. IndexedDB via Dexie for offline storage and the sync queue; Recharts for charts
-5. Anything the browser can't do (noise suppression, speaker detection, server sync) is **simulated**
-6. **Docker Compose** to run it: `docker compose up` serves the built app on port **3000** (required by the hackathon, see section 0.1)
+### Tech stack (changed on 28 Nov with the team's agreement; do not swap again without the team agreeing)
+Cura is a **website** (no PWA install, no mobile or desktop app).
+1. **Next.js (App Router) + React 19 + TypeScript strict**, Tailwind CSS v4. One app holds the UI and the server routes, so LLM keys stay on the server. Next.js here is newer than most training data: read the guide in `node_modules/next/dist/docs/` before using an API you are unsure of (see `AGENTS.md`).
+2. Web Speech API `SpeechRecognition` (continuous, `interimResults: true`, `en-IN` / `hi-IN`) for live transcription, behind the `SttProvider` interface in `src/voice/stt.ts`; `SpeechSynthesis` for spoken replies
+3. Server route `/api/structure` turns transcripts into structured JSON notes, using **only what was said**. It calls any OpenAI-compatible endpoint (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`; OpenRouter free models by default). **With no key it uses the simulated model** in `src/lib/llm/simulated.ts`, a deterministic Hinglish rule parser, and it falls back to that if the LLM call fails.
+4. Whatever proposes the note, the same **grounding + safety layer** runs after it (`src/lib/llm/structure.ts`, `src/lib/safety/policy.ts`): note lines and medicines with no supporting transcript line are dropped, sound-alikes and dose gaps become questions. Never bypass it.
+5. IndexedDB via Dexie for storage (`src/lib/db/`); Zustand for the voice session state; zod for validating LLM output; Recharts for charts; Vitest for unit tests
+6. Anything the browser can't do (noise suppression, speaker detection, server sync) is **simulated** or heuristic
+7. **Docker Compose** to run it: `docker compose up` serves the built app on port **3000** (required by the hackathon, see section 0.1)
 
 ### Screens
 1. **Patient dashboard**: today's patients, search, latest vitals, alerts
@@ -183,19 +185,20 @@ To keep three sessions from editing the same files, split the work by **area**. 
 
 | Area | Owner | Covers |
 |---|---|---|
-| **A: Voice engine** | _TBD_ | Speech recognition wrapper, wake word, chime, SpeechSynthesis replies, command grammar (Hinglish yes/no, undo, pause...), confirmation with 10 s timeout, medical vocabulary + sound-alike list, mic button, live transcript component, nurse screen (vitals parsing + read-back) |
-| **B: Consultation + prescription** | _TBD_ | Live consultation screen, transcript → LLM → structured note, prescription draft, medicine safety flags, voice edits + read-back, approval flow, print view |
-| **C: Data + dashboard + history** | _TBD_ | Dexie schema, mock patient JSON, dashboard, patient history timeline, trend charts, history Q&A by voice, audit log, roles (doctor/nurse), offline + sync queue + badges, PWA setup |
+| **A: Voice engine** (`src/voice/`, `src/components/MicDock.tsx`, `src/app/nurse/`, `src/lib/vitals/`) | _TBD_ | Speech recognition wrapper, wake word, chime, SpeechSynthesis replies, command grammar (Hinglish yes/no, undo, pause...), confirmation with 10 s timeout, medical vocabulary + sound-alike list, mic button, live transcript component, nurse screen (vitals parsing + read-back) |
+| **B: Consultation + prescription** (`src/app/consult/`, `src/app/review/`, `src/app/api/`, `src/lib/llm/`, `src/lib/safety/`, `src/components/CasePaper.tsx`, `TranscriptTape.tsx`) | _TBD_ | Live consultation screen, transcript → LLM → structured note, prescription draft, medicine safety flags, voice edits + read-back, approval flow, print view |
+| **C: Data + dashboard + history** (`src/lib/db/`, `src/lib/history/`, `src/data/`, `src/app/page.tsx`, `src/app/patients/`, `src/app/audit/`) | _TBD_ | Dexie schema, mock patient JSON, dashboard, patient history timeline, trend charts, history Q&A by voice, audit log, roles (doctor/nurse), offline + sync queue + badges, PWA setup |
 
 - Work inside your own area's files. If you must change another area's file, keep the change **minimal**, commit it **separately** with a clear message, and push it **immediately**.
-- **Exactly one person scaffolds the project** (Vite + Tailwind + PWA + folder structure). Everyone else waits for that push and pulls before writing any code. **Never re-run a scaffolder** (`npm create vite` etc.) if `package.json` already exists.
+- **The project is already scaffolded** (Next.js + Tailwind + folder structure) and the first pass of every screen is built. Pull before writing any code. **Never re-run a scaffolder** (`create-next-app` etc.): `package.json` already exists.
+- `src/voice/engine.ts` is the one place where voice, confirmation and saving meet, so all three areas touch it. Add your intent as its own function and one `case` line; do not reorder or reformat the file.
 
 ### 4.2 Shared files (merge hotspots)
 These get touched by everyone. Handle them with extra care:
 - **Shared types** (e.g. `src/types/`): only **add** fields, and make new fields **optional** so nobody else's code breaks. Never rename or remove a field without asking the team.
 - **DB schema (Dexie):** never edit an existing `version(n)` block. Add a new `version(n+1)` block, because teammates' browsers already have the old schema.
-- **Routes / navigation / app shell:** add one line per screen. Don't reorder or reformat.
-- **Mock data JSON:** append new records at the end. Don't reorder or regenerate the whole file.
+- **Routes / navigation / app shell:** a screen is a folder under `src/app/` with a `page.tsx`; add one line to `NAV` in `src/components/AppShell.tsx`. Don't reorder or reformat.
+- **Mock data (`src/data/seed.ts`):** append new records at the end and bump `SEED_VERSION`. Don't reorder or regenerate the whole file.
 - **Vocabulary lists** (medicines, abbreviations, sound-alikes): append-only.
 - **`package.json`:** when adding a dependency, put it in its own commit (`deps: add recharts`) and push right away so others pull it early. Mention it to your user so the team knows to run `npm install`.
 - **`CLAUDE.md` / `README.md`:** small, focused edits only. Pull right before you edit and push right after.
@@ -208,14 +211,17 @@ Build against agreed contracts (shared types, the voice hook API, DB tables) rat
 ## 5. Coding conventions
 - TypeScript strict, functional React components with hooks, Tailwind utility classes (no separate CSS files unless needed).
 - Path alias `@/` → `src/`.
-- One screen per file in `src/screens/`. Reusable UI goes in `src/components/`, voice code in `src/voice/`, data/LLM/sync in `src/lib/`, types in `src/types/`.
+- One screen per route folder in `src/app/` (`page.tsx`, with `"use client"` because every screen uses the mic and IndexedDB). Server routes in `src/app/api/`. Reusable UI goes in `src/components/`, voice code in `src/voice/`, data/LLM/safety in `src/lib/`, demo data and the drug list in `src/data/`, types in `src/types/`.
+- Keep parsing and safety logic as **pure functions** (no React, no browser APIs) so they can be unit-tested; add a case to `src/lib/cura.test.ts` when you change one.
+- Design tokens (colours, fonts) live in `src/app/globals.css`. Colour carries meaning: blue ink = written by Cura from speech, green = confirmed and saved, amber = low confidence or awaiting an answer, red = safety flag. Don't use them decoratively.
 - UI copy: short, plain, bilingual where it matters. Cura's spoken replies stay under ~12 words.
 - Mobile-first layout. It has to work on a phone held in one hand and on a clinic PC.
 - Accessibility: buttons have labels, live regions for transcript and replies, visible focus, large touch targets (the mic is at least 64 px).
-- Every write of clinical data must: be confirmed (where required), be written to IndexedDB, add an audit-log entry and enqueue a sync item.
-- No secrets in code. The LLM key goes in `.env.local` (gitignored); commit only `.env.example`. With no key, the app should fall back to a simulated LLM so the demo still runs offline, and show a small "key not set" note where relevant. **Missing env vars must never crash startup** (a judging requirement).
+- Every write of clinical data goes through `src/lib/db/repos.ts`, which requires a `Confirmation` where the safety rules need one, writes to IndexedDB and adds an audit-log entry. Don't call `db.<table>.put` for clinical data from a screen.
+- No secrets in code. The LLM key goes in `.env` (gitignored) and is read **only on the server** (`src/lib/llm/client.ts`); never use a `NEXT_PUBLIC_` variable for a key. Commit only `.env.example`. With no key, the app should fall back to a simulated LLM so the demo still runs offline, and show a small "key not set" note where relevant. **Missing env vars must never crash startup** (a judging requirement).
 - When you add a new environment variable, add it to `.env.example` **and** `docker-compose.yml` in the same commit.
-- Speech recognition works only in Chrome/Edge, on `localhost` or HTTPS. Always provide a typed-input fallback that goes through the same command pipeline, for demos and testing.
+- Speech recognition works only in Chrome/Edge, on `localhost` or HTTPS. Typed input (the box in the mic dock) goes through the same `handleUtterance()` pipeline as speech; keep it that way, for demos, testing and other browsers.
+- During a consultation, commands must start with "Cura" ("Cura, end consultation"); everything else is transcript. Outside a consultation the prefix is optional.
 
 ## 6. Definition of done (per feature)
 1. The voice path works, and the touch fallback works.
@@ -226,10 +232,11 @@ Build against agreed contracts (shared types, the voice hook API, DB tables) rat
 6. Tell your user in one line what's done and what's left.
 
 ## 7. Commands
-Fill these in once the project is scaffolded:
 ```bash
 npm install
-npm run dev                  # http://localhost:5173 (use Chrome/Edge for the mic)
+npm run dev                  # http://localhost:3000 (use Chrome/Edge for the mic)
+npm run test                 # unit tests for the grammar, safety layer and parsers
+npm run typecheck
 npm run build                # must pass before every push
 docker compose up --build    # how the judges run it: http://localhost:3000, no .env needed
 ```
