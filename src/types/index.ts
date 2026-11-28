@@ -57,6 +57,8 @@ export interface TranscriptLine {
   /** 0..1. Below 0.8 is shown in amber. */
   confidence: number;
   at: number; // epoch ms
+  /** Per-word confidence when known (demo scenarios, or computed). Words below 0.8 show in amber. */
+  words?: { w: string; conf: number; alts?: string[] }[];
 }
 
 /** One line of the note, with the transcript lines that support it. */
@@ -192,3 +194,20 @@ export const NOTE_FIELD_ORDER: NoteFieldKey[] = [
   "plan",
   "followUp",
 ];
+
+/** A clinical write made while offline, waiting to reach the server. */
+export interface SyncItem {
+  seq?: number;
+  entity: "vitals" | "encounter";
+  entityId: string;
+  patientId: string;
+  /** Short description for the queue list: "Vitals: SpO2 96%". */
+  label: string;
+  createdAt: string;
+  status: "pending" | "synced" | "conflict";
+  /** When status is "conflict": what the server already had. */
+  serverLabel?: string;
+  serverBy?: string;
+  /** Written while the device was offline. */
+  offline?: boolean;
+}

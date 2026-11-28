@@ -1,6 +1,6 @@
 import Dexie, { type Table } from "dexie";
 import { buildSeed, SEED_VERSION } from "@/data/seed";
-import type { AuditEntry, Encounter, LabRecord, Patient, VitalRecord } from "@/types";
+import type { AuditEntry, Encounter, LabRecord, Patient, SyncItem, VitalRecord } from "@/types";
 
 // Schema rule (CLAUDE.md 4.2): never edit an existing version(n) block.
 // Add a new version(n + 1) block instead; browsers already hold the old one.
@@ -11,6 +11,7 @@ class CuraDB extends Dexie {
   encounters!: Table<Encounter, string>;
   audit!: Table<AuditEntry, number>;
   meta!: Table<{ key: string; value: string }, string>;
+  syncQueue!: Table<SyncItem, number>;
 
   constructor() {
     super("cura");
@@ -21,6 +22,10 @@ class CuraDB extends Dexie {
       encounters: "id, patientId, date, status",
       audit: "++id, at, patientId, action",
       meta: "key",
+    });
+    // v2: writes waiting to reach the (simulated) server.
+    this.version(2).stores({
+      syncQueue: "++seq, status, entity, patientId",
     });
   }
 }
@@ -54,8 +59,8 @@ async function loadSeed() {
 
 /** Wipes everything and reloads the demo data. For rehearsing the demo. */
 export async function resetDemoData() {
-  await db.transaction("rw", [db.patients, db.vitals, db.labs, db.encounters, db.audit, db.meta], async () => {
-    await Promise.all([db.patients.clear(), db.vitals.clear(), db.labs.clear(), db.encounters.clear(), db.audit.clear(), db.meta.clear()]);
+  await db.transaction("rw", [db.patients, db.vitals, db.labs, db.encounters, db.audit, db.meta, db.syncQueue], async () => {
+    await Promise.all([db.patients.clear(), db.vitals.clear(), db.labs.clear(), db.encounters.clear(), db.audit.clear(), db.meta.clear(), db.syncQueue.clear()]);
   });
   await loadSeed();
 }
