@@ -25,7 +25,7 @@ function Timer({ from, running }: { from: number | null; running: boolean }) {
   }, [running]);
   const sec = from ? Math.max(0, Math.floor((now - from) / 1000)) : 0;
   return (
-    <span className="mono text-4xl font-semibold tracking-tight tabular-nums" aria-label={`${Math.floor(sec / 60)} minutes ${sec % 60} seconds`}>
+    <span className="mono text-2xl font-semibold tracking-tight tabular-nums" aria-label={`${Math.floor(sec / 60)} minutes ${sec % 60} seconds`}>
       {String(Math.floor(sec / 60)).padStart(2, "0")}
       <span className="text-ink-3">:</span>
       {String(sec % 60).padStart(2, "0")}
@@ -66,13 +66,13 @@ export default function Consult() {
 
   if (!active && !processing && !lines.length) {
     return (
-      <div className="panel mx-auto mt-6 max-w-2xl p-8 text-center">
-        <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
-          <Stethoscope size={26} strokeWidth={1.75} />
+      <div className="panel mx-auto mt-6 max-w-md p-6 text-center">
+        <span className="mx-auto flex size-10 items-center justify-center rounded-xl bg-accent-soft text-accent">
+          <Stethoscope size={18} strokeWidth={1.75} />
         </span>
-        <h1 className="mt-4 text-3xl font-semibold">{patient?.name ?? "Consultation"}</h1>
-        <p className="mt-2 text-ink-2">No consultation is running for this patient. Say “Start consultation”, or tap below.</p>
-        <button type="button" className={`${btn.primary} mt-6`} onClick={() => say("Start consultation")}>
+        <h1 className="mt-3 text-xl font-semibold">{patient?.name ?? "Consultation"}</h1>
+        <p className="mt-1 text-sm text-ink-3">Say “Start consultation”.</p>
+        <button type="button" className={`${btn.primary} mt-4`} onClick={() => say("Start consultation")}>
           Start consultation
         </button>
       </div>
@@ -80,15 +80,14 @@ export default function Consult() {
   }
 
   return (
-    <div className={`flex flex-col gap-4 ${active ? "h-[calc(100dvh-24rem)] min-h-[30rem]" : ""}`}>
-      <div className="panel flex flex-wrap items-center gap-x-6 gap-y-3 p-4 md:px-5">
+    <div className={`flex flex-col gap-3 ${active ? "h-[calc(100dvh-19rem)] min-h-[26rem]" : ""}`}>
+      <div className="panel flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">
-          {patient && <Avatar name={patient.name} size={48} />}
-          <div className="min-w-0">
-            <p className="label">Consultation</p>
-            <h1 className="truncate text-2xl font-semibold">{patient?.name}</h1>
+          {patient && <Avatar name={patient.name} size={36} />}
+          <div className="min-w-0 leading-tight">
+            <h1 className="truncate text-lg font-semibold">{patient?.name}</h1>
             {patient && (
-              <p className="mono text-sm text-ink-3">
+              <p className="mono text-xs text-ink-3">
                 {patient.age} {sexWord(patient.sex)} · {patient.id}
               </p>
             )}
@@ -97,15 +96,15 @@ export default function Consult() {
         <div className="flex items-center gap-4">
           <Timer from={s.startedAt} running={s.mode === "consulting"} />
           {s.mode === "consulting" && (
-            <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-semibold ${s.sideMode ? "border-line-2 text-ink-2" : "border-danger/50 bg-danger-soft text-danger"}`}>
+            <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${s.sideMode ? "border-line-2 text-ink-2" : "border-danger/50 bg-danger-soft text-danger"}`}>
               <span className="live-dot size-2 rounded-full bg-danger" aria-hidden />
-              {s.sideMode ? "Side conversation · not in notes" : "Recording"}
+              {s.sideMode ? "Side talk · not in notes" : "Recording"}
             </span>
           )}
-          {s.mode === "paused" && <span className="rounded-full border border-line-2 px-3 py-1 text-sm font-semibold text-ink-2">Paused · say “Resume”</span>}
+          {s.mode === "paused" && <span className="rounded-full border border-line-2 px-2.5 py-0.5 text-xs font-semibold text-ink-2">Paused</span>}
           {done && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-ok/40 bg-ok-soft px-3 py-1 text-sm font-semibold text-ok">
-              <Check size={15} strokeWidth={2.5} /> Notes ready
+            <span className="inline-flex items-center gap-1 rounded-full border border-ok/40 bg-ok-soft px-2.5 py-0.5 text-xs font-semibold text-ok">
+              <Check size={12} strokeWidth={2.5} /> Notes ready
             </span>
           )}
         </div>
@@ -118,81 +117,78 @@ export default function Consult() {
               </button>
               <button type="button" className={btn.secondary} aria-pressed={s.sideMode} onClick={() => say(s.sideMode ? "Cura, back to patient" : "Cura, side conversation")}>
                 <MessagesSquare size={17} strokeWidth={1.75} />
-                {s.sideMode ? "Back to patient" : "Side conversation"}
+                {s.sideMode ? "Back to patient" : "Side talk"}
               </button>
               <button type="button" className={btn.primary} onClick={() => say("End consultation")}>
-                <Square size={15} strokeWidth={2} />
-                End consultation
+                <Square size={13} strokeWidth={2} />
+                End
               </button>
             </>
           )}
           {done && enc && (
             <Link href={`/review/${enc.id}`} className={btn.primary}>
-              Review notes and prescription
-              <ArrowRight size={18} strokeWidth={2} />
+              Review prescription
+              <ArrowRight size={15} strokeWidth={2} />
             </Link>
           )}
         </div>
-        <PipelineStrip state={pipe.state} className="basis-full border-t border-line pt-3" />
+        <PipelineStrip state={pipe.state} className="basis-full border-t border-line pt-2" />
       </div>
 
       {(processing || done) && (
-        <section className="panel rise p-5 md:p-6" aria-live="polite" aria-label="Pipeline">
-          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-xl font-semibold">{processing ? "Structuring the note…" : "How this note was made"}</h2>
-            <p className="font-mono text-xs text-ink-3">engine · {engineLabel(engine, processing ? undefined : enc?.engine)}</p>
-          </div>
+        <section className="panel rise p-4 md:p-5" aria-live="polite" aria-label="Pipeline">
+          <h2 className="label mb-4">{processing ? "Structuring…" : "How this note was made"}</h2>
           <Pipeline state={pipe.state} stats={pipe.stats} engine={engineLabel(engine, processing ? undefined : enc?.engine)} />
         </section>
       )}
 
       <div className="flex gap-2 lg:hidden" role="tablist" aria-label="Consultation panes">
         {(["transcript", "draft"] as const).map((t) => (
-          <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`min-h-12 flex-1 rounded-full border px-3 font-medium ${tab === t ? "border-accent-line bg-accent-soft text-accent" : "border-line-2 text-ink-2"}`}>
-            {t === "transcript" ? "Transcript" : `Draft · ${fields} fields${s.changes.length ? ` · ${s.changes.length} changed` : ""}`}
+          <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`min-h-10 flex-1 rounded-full border px-3 text-sm font-medium ${tab === t ? "border-accent-line bg-accent-soft text-accent" : "border-line-2 text-ink-2"}`}>
+            {t === "transcript" ? "Transcript" : `Note · ${fields}`}
           </button>
         ))}
       </div>
 
-      <div className={`grid gap-4 lg:grid-cols-[58fr_42fr] ${active ? "min-h-0 flex-1" : ""}`}>
-        <section className={`panel flex min-h-0 flex-col p-3 md:p-4 ${tab === "transcript" ? "" : "hidden lg:flex"} ${active ? "" : "max-h-[70vh]"}`} aria-label="Transcript">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-2">
-            <h2 className="flex items-center gap-2 text-lg font-semibold">
+      <div className={`grid gap-3 lg:grid-cols-[58fr_42fr] ${active ? "min-h-0 flex-1" : ""}`}>
+        <section className={`panel flex min-h-0 flex-col p-2.5 md:p-3 ${tab === "transcript" ? "" : "hidden lg:flex"} ${active ? "" : "max-h-[70vh]"}`} aria-label="Transcript">
+          <div className="mb-1 flex flex-wrap items-center justify-between gap-2 px-2">
+            <h2 className="flex items-center gap-2 text-sm font-semibold">
               Transcript
-              <span className="font-mono text-xs font-normal text-ink-3">{lines.length} lines</span>
+              <span className="font-mono text-[0.65rem] font-normal text-ink-3">{lines.length}</span>
             </h2>
             <button
               type="button"
               aria-pressed={xray}
               onClick={() => setXray(!xray)}
               title="Show what Cura understood: drugs, doses, frequencies, medical terms, confidence"
-              className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-colors ${xray ? "border-accent bg-accent text-on-accent" : "border-line-2 text-ink-2 hover:border-accent-line hover:text-accent"}`}
+              className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition-colors ${xray ? "border-accent bg-accent text-on-accent" : "border-line-2 text-ink-2 hover:border-accent-line hover:text-accent"}`}
             >
-              <ScanText size={16} strokeWidth={2} />
-              X-ray {xray ? "on" : "off"}
+              <ScanText size={13} strokeWidth={2} />
+              X-ray
             </button>
           </div>
           {xray && (
-            <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 px-2 font-mono text-[0.65rem] font-semibold tracking-wider uppercase">
-              <span className="text-accent">■ drug · generic</span>
-              <span className="text-saffron">■ dose · frequency</span>
-              <span className="text-ok">■ medical term</span>
-              <span className="text-amber-ink">■ low confidence</span>
+            <div className="mb-1 flex flex-wrap gap-x-3 gap-y-0.5 px-2 font-mono text-[0.6rem] font-semibold tracking-wider uppercase">
+              <span className="text-accent">● drug</span>
+              <span className="text-saffron">● dose</span>
+              <span className="text-ok">● term</span>
+              <span className="text-amber-ink">● unsure</span>
             </div>
           )}
           <div className="min-h-0 flex-1">
             <TranscriptTape lines={lines} interim={active ? s.interim : ""} threshold={s.settings.threshold} showIds={s.settings.showLineIds} showRaw={s.settings.showRaw} highlight={highlight} live={active} dim={s.mode === "paused"} xray={xray} />
           </div>
         </section>
-        <section className={`panel min-h-0 overflow-y-auto p-4 md:p-5 ${tab === "draft" ? "" : "hidden lg:block"} ${active ? "" : "max-h-[70vh]"}`} aria-label="Draft note">
-          <h2 className="mb-2 flex flex-wrap items-baseline justify-between gap-2 text-lg font-semibold">
+        <section className={`panel min-h-0 overflow-y-auto p-3.5 md:p-4 ${tab === "draft" ? "" : "hidden lg:block"} ${active ? "" : "max-h-[70vh]"}`} aria-label="Draft note">
+          <h2 className="mb-1 flex flex-wrap items-baseline justify-between gap-2 text-sm font-semibold">
             {done ? "Note" : "Draft note"}
-            <span className="font-mono text-xs font-normal text-ink-3">only what was said · {fields} fields</span>
+            <span className="font-mono text-[0.65rem] font-normal text-ink-3">only what was said</span>
           </h2>
           {processing ? (
             <div className="space-y-3 py-2" aria-hidden>
               {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="shimmer h-14 rounded-2xl border border-line" />
+                <div key={i} className="shimmer h-10 rounded-xl border border-line" />
               ))}
             </div>
           ) : (
@@ -206,8 +202,8 @@ export default function Consult() {
             />
           )}
           {s.changes.length > 0 && !processing && (
-            <div className="mt-2 rounded-2xl border border-amber-line p-3 text-base">
-              <h3 className="label !text-amber-ink">Changed during the consultation</h3>
+            <div className="mt-2 rounded-xl border border-amber-line p-2.5 text-sm">
+              <h3 className="label !text-amber-ink">Changed</h3>
               <ul className="mt-1 space-y-0.5">
                 {s.changes.map((c) => (
                   <li key={`${c.field}-${c.at}`} className="mono text-sm">

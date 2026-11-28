@@ -36,9 +36,9 @@ export default function Settings() {
   return (
     <div className="mx-auto max-w-6xl">
     <p className="label">Preferences on this device</p>
-    <h1 className="mt-1.5 mb-6 text-4xl font-semibold tracking-[-0.03em]">Settings</h1>
+    <h1 className="mt-1 mb-5 text-2xl font-semibold">Settings</h1>
     <div className="grid items-start gap-4 lg:grid-cols-2">
-      <div className="panel p-5 md:p-6">
+      <div className="panel p-4 md:p-5">
 
         <fieldset className="mb-5">
           <legend className="label mb-2">Cura replies in</legend>
@@ -64,7 +64,7 @@ export default function Settings() {
 
         <Toggle label="Hands-free wake" hint="Keeps listening for “Hey Cura”. Uses more battery and sends audio to the recogniser." checked={s.settings.wake} onChange={(v) => s.setSettings({ wake: v })} />
         <Toggle label="Whisper mode" hint="Captions only, no spoken replies. For night rounds." checked={s.settings.whisper} onChange={(v) => void handleUtterance({ text: v ? "Whisper mode" : "Whisper mode off", method: "touch" })} />
-        <Toggle label="Dark theme" hint="Off switches to the warm paper theme for bright rooms and glare." checked={s.settings.night} onChange={(v) => s.setSettings({ night: v })} />
+        <Toggle label="Night theme" hint="Dark console for dim wards." checked={s.settings.night} onChange={(v) => s.setSettings({ night: v })} />
         <Toggle label="Hindi records in Devanagari" hint="Off shows an English summary instead." checked={s.settings.script === "deva"} onChange={(v) => s.setSettings({ script: v ? "deva" : "roman" })} />
         <Toggle label="Show removed filler words" hint="Adds the raw line under the cleaned transcript." checked={s.settings.showRaw} onChange={(v) => s.setSettings({ showRaw: v })} />
         <Toggle label="Demo mode" hint="Plays scripted speech through the same pipeline as live voice." checked={s.settings.demo} onChange={(v) => s.setSettings({ demo: v })} />
@@ -89,7 +89,7 @@ export default function Settings() {
         </div>
       </div>
 
-      <div className="panel p-5 md:p-6">
+      <div className="panel p-4 md:p-5">
         <h2 className="mb-1 text-xl font-semibold">Personal dictionary</h2>
         <p className="text-base text-ink-2">Words Cura should trust when you say them. Added only by you, never automatically.</p>
         <form

@@ -65,40 +65,37 @@ export default function Dashboard() {
 
   return (
     <div ref={root}>
-      <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr] lg:items-end">
+      <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr] lg:items-end">
         <div data-in>
           <p className="label">
             {fmtDayMonth(new Date())} · {s.user?.unit}
           </p>
-          <h1 className="mt-2 text-4xl font-semibold tracking-[-0.035em] md:text-5xl">
+          <h1 className="mt-1.5 text-3xl font-semibold tracking-[-0.035em] md:text-4xl">
             {greeting()}, <span className="display text-accent italic">{first}.</span>
           </h1>
-          <p className="mt-2 text-xl text-ink-2">{nurse ? "Ward 3 · vitals due and medicines for today." : "Here is today’s OPD queue. Open a patient by voice or by tapping."}</p>
         </div>
         {!nurse && (
           <div data-in className="grid grid-cols-4 gap-2">
             {tiles.map((t) => (
-              <div key={t.k} className="rounded-2xl border border-line bg-surface/70 px-3 py-3">
-                <p className={`mono text-3xl font-semibold ${t.tone ?? ""}`}>{t.v}</p>
-                <p className="mt-0.5 text-sm text-ink-3">{t.k}</p>
+              <div key={t.k} className="border-l border-line pl-3">
+                <p className={`mono text-2xl font-semibold ${t.tone ?? ""}`}>{t.v}</p>
+                <p className="text-xs text-ink-3">{t.k}</p>
               </div>
             ))}
           </div>
         )}
       </div>
 
-      <div data-in className="panel relative mt-8 overflow-hidden p-5 md:p-6">
-        <span aria-hidden className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-accent/10 blur-3xl" />
-        <div className="relative flex flex-wrap items-center gap-x-8 gap-y-4">
-          <div className="flex min-w-0 flex-1 basis-80 items-start gap-4">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-on-accent shadow-[0_10px_30px_-10px_var(--accent)]">
-              <Mic size={22} strokeWidth={2} />
+      <div data-in className="panel mt-6 px-4 py-3">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="flex min-w-0 flex-1 basis-80 items-center gap-3">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
+              <Mic size={15} strokeWidth={2} />
             </span>
             <div className="min-w-0">
-              <p className="label">Try saying</p>
-              <div className="mt-2 flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {(nurse ? TRY_NURSE : TRY_DOCTOR).map((t) => (
-                  <button key={t} type="button" onClick={() => void handleUtterance({ text: t, method: "touch" })} className="min-h-11 rounded-full border border-line-2 bg-bg-2/60 px-4 text-base font-medium transition-all hover:-translate-y-px hover:border-accent-line hover:text-accent">
+                  <button key={t} type="button" onClick={() => void handleUtterance({ text: t, method: "touch" })} className="min-h-8 rounded-full border border-line-2 bg-surface px-3 text-sm transition-all hover:-translate-y-px hover:border-accent-line hover:text-accent">
                     “{t}”
                   </button>
                 ))}
@@ -106,36 +103,34 @@ export default function Dashboard() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line-2 px-3 font-mono text-xs font-semibold text-ink-2" title="Model that structures notes. The grounding and safety layer runs either way.">
-              <Cpu size={14} strokeWidth={1.75} className="text-accent" />
+            <span className="inline-flex items-center gap-1.5 font-mono text-[0.68rem] text-ink-3" title="Model that structures notes. The grounding and safety layer runs either way.">
+              <Cpu size={12} strokeWidth={1.75} className="text-accent" />
               {engineLabel(engine)}
-              {engine && !engine.keySet && <span className="text-ink-3">· key not set</span>}
             </span>
             {!s.sttSupported && (
-              <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-amber-line px-3 text-sm text-amber-ink">
-                <WifiOff size={14} strokeWidth={1.75} />
-                Live voice needs Chrome or Edge
+              <span className="inline-flex items-center gap-1.5 text-xs text-amber-ink">
+                <WifiOff size={12} strokeWidth={1.75} />
+                Use Chrome or Edge
               </span>
             )}
             <button type="button" className={btn.secondary} onClick={() => void startDemo()}>
-              <Play size={17} strokeWidth={2} />
-              {s.settings.demo ? "Restart guided demo" : "Play guided demo"}
+              <Play size={14} strokeWidth={2.25} />
+              {s.settings.demo ? "Restart demo" : "Play demo"}
             </button>
           </div>
         </div>
       </div>
 
-      <div data-in className="mt-10 mb-4 flex flex-wrap items-end justify-between gap-4">
-        <h2 className="text-2xl font-semibold">{nurse ? "Ward 3 patients" : "Today’s patients"}</h2>
+      <div data-in className="mt-8 mb-3 flex flex-wrap items-end justify-between gap-3">
+        <h2 className="text-lg font-semibold">{nurse ? "Ward 3 patients" : "Today’s patients"}</h2>
         {!nurse && (
-          <div className="w-full max-w-sm">
+          <div className="w-full max-w-xs">
             <label htmlFor="search" className="sr-only">
               Search by name or ID
             </label>
-            <div className="field flex items-center gap-2">
-              <Search size={18} strokeWidth={1.75} className="text-ink-3" />
-              <input id="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name or ID" className="min-h-12 min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-3" autoComplete="off" />
-              <kbd className="hidden rounded-md border border-line-2 px-1.5 font-mono text-xs text-ink-3 sm:inline">/ types a command</kbd>
+            <div className="field flex !min-h-9 items-center gap-2">
+              <Search size={15} strokeWidth={1.75} className="text-ink-3" />
+              <input id="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name or ID" className="min-h-9 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-ink-3" autoComplete="off" />
             </div>
           </div>
         )}

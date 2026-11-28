@@ -126,9 +126,9 @@ function ConfMeter({ line }: { line: TranscriptLine }) {
   const avg = line.words.reduce((n, w) => n + w.conf, 0) / line.words.length;
   const lit = Math.round(avg * 5);
   return (
-    <span className="mt-1.5 flex items-center gap-[2px]" title={`Average confidence ${Math.round(avg * 100)}%`} aria-label={`Average confidence ${Math.round(avg * 100)} percent`}>
+    <span className="flex items-center gap-[2px]" title={`Average confidence ${Math.round(avg * 100)}%`} aria-label={`Average confidence ${Math.round(avg * 100)} percent`}>
       {[0, 1, 2, 3, 4].map((i) => (
-        <span key={i} className={`h-1 w-2 rounded-full ${i < lit ? (avg < 0.8 ? "bg-amber-ink" : "bg-accent/70") : "bg-line-2"}`} />
+        <span key={i} className={`h-[3px] w-1.5 rounded-full ${i < lit ? (avg < 0.8 ? "bg-amber-ink" : "bg-accent/70") : "bg-line-2"}`} />
       ))}
     </span>
   );
@@ -157,46 +157,46 @@ export function TranscriptTape({
           const el = e.currentTarget;
           setStuck(el.scrollHeight - el.scrollTop - el.clientHeight < 60);
         }}
-        className={`h-full overflow-y-auto pr-2 text-xl transition-opacity ${dim ? "opacity-50" : ""}`}
+        className={`h-full overflow-y-auto pr-1 text-[1.05rem] transition-opacity ${dim ? "opacity-50" : ""}`}
         aria-live="polite"
         aria-label="Consultation transcript"
       >
         {!lines.length && !interim && (
-          <div className="flex h-full min-h-40 flex-col items-start justify-center gap-2 text-ink-2">
+          <div className="flex h-full min-h-32 flex-col items-start justify-center gap-1 px-3 text-ink-2">
             <p className="label">Listening</p>
-            <p className="max-w-md text-2xl font-medium text-ink">Speak normally to the patient. English, Hindi or Hinglish.</p>
-            <p className="text-base">Lines appear here as they are recognised. Commands start with “Cura”.</p>
+            <p className="text-lg font-medium text-ink">Speak normally. English, Hindi or Hinglish.</p>
+            <p className="text-sm text-ink-3">Commands start with “Cura”.</p>
           </div>
         )}
-        <ol className="space-y-1">
+        <ol className="space-y-0.5">
           {lines.map((l) => {
             const side = l.channel === "side";
             return (
               <li
                 key={l.id}
                 id={`line-${l.id}`}
-                className={`rise grid grid-cols-[6.25rem_1fr] gap-x-4 rounded-2xl px-3 py-2.5 transition-colors ${side ? "ml-6 border border-dashed border-line-2 text-ink-2" : ""} ${highlight === l.id ? "bg-accent-soft ring-1 ring-accent-line" : "hover:bg-surface-2/50"}`}
+                className={`group/line rise grid grid-cols-[4.75rem_1fr] gap-x-3 rounded-xl px-2.5 py-1 transition-colors ${side ? "ml-6 border border-dashed border-line-2 text-ink-2" : ""} ${highlight === l.id ? "bg-accent-soft ring-1 ring-accent-line" : "hover:bg-surface-2/50"}`}
               >
                 <div className="pt-1">
                   {live ? (
-                    <button type="button" className={`rounded-full border px-2 py-0.5 font-mono text-[0.7rem] font-semibold tracking-wider uppercase hover:bg-surface-2 ${SPEAKER_TONE[l.speaker]}`} title="Tap to change the speaker" onClick={() => void editLine(l.id, { speaker: NEXT[l.speaker] })}>
+                    <button type="button" className={`rounded-full border px-1.5 font-mono text-[0.6rem] font-semibold tracking-wider uppercase hover:bg-surface-2 ${SPEAKER_TONE[l.speaker]}`} title="Tap to change the speaker" onClick={() => void editLine(l.id, { speaker: NEXT[l.speaker] })}>
                       {l.speaker}
                     </button>
                   ) : (
-                    <span className={`rounded-full border px-2 py-0.5 font-mono text-[0.7rem] font-semibold tracking-wider uppercase ${SPEAKER_TONE[l.speaker]}`}>{l.speaker}</span>
+                    <span className={`rounded-full border px-1.5 font-mono text-[0.6rem] font-semibold tracking-wider uppercase ${SPEAKER_TONE[l.speaker]}`}>{l.speaker}</span>
                   )}
-                  <span className="mt-1 flex items-center gap-2">
-                    {showIds && <span className="font-mono text-xs text-ink-3">{l.id}</span>}
+                  <span className="mt-1 flex items-center gap-1.5">
+                    {showIds && <span className="font-mono text-[0.6rem] text-ink-3">{l.id}</span>}
+                    <ConfMeter line={l} />
                   </span>
-                  <ConfMeter line={l} />
                 </div>
                 <div className={xray ? "leading-[2.6]" : ""}>
-                  {side && <span className="label mr-2 block">Side conversation · not in notes</span>}
+                  {side && <span className="label mr-2 block">Side talk · not in notes</span>}
                   <Words line={l} threshold={threshold} editable={live} xray={xray} />
                   {showRaw && l.raw && <span className="block font-mono text-sm text-ink-3">raw: {l.raw}</span>}
                   {live && (
-                    <button type="button" className="ml-1 text-sm font-medium text-ink-3 underline underline-offset-4 hover:text-accent" onClick={() => void editLine(l.id, { channel: side ? "consult" : "side" })}>
-                      {side ? "Include in notes" : "Mark as side"}
+                    <button type="button" className="ml-1 text-xs text-ink-3 transition-opacity hover:text-accent lg:opacity-0 lg:group-hover/line:opacity-100 lg:focus:opacity-100" onClick={() => void editLine(l.id, { channel: side ? "consult" : "side" })}>
+                      {side ? "Include" : "Mark side"}
                     </button>
                   )}
                 </div>
@@ -204,9 +204,9 @@ export function TranscriptTape({
             );
           })}
           {interim && (
-            <li className="grid grid-cols-[6.25rem_1fr] gap-x-4 px-3 py-2.5">
+            <li className="grid grid-cols-[4.75rem_1fr] gap-x-3 px-2.5 py-1.5">
               <span className="pt-1">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-line-2 px-2 py-0.5 font-mono text-[0.7rem] font-semibold text-ink-3">
+                <span className="inline-flex items-center gap-1 rounded-full border border-line-2 px-1.5 font-mono text-[0.6rem] font-semibold text-ink-3">
                   <span className="live-dot size-1.5 rounded-full bg-accent" /> LIVE
                 </span>
               </span>
@@ -216,8 +216,8 @@ export function TranscriptTape({
         </ol>
       </div>
       {live && !stuck && (
-        <button type="button" onClick={() => setStuck(true)} className="absolute bottom-3 left-1/2 flex min-h-12 -translate-x-1/2 items-center gap-2 rounded-full bg-accent px-5 text-base font-semibold text-on-accent shadow-lg">
-          <ArrowDown size={18} strokeWidth={1.75} />
+        <button type="button" onClick={() => setStuck(true)} className="absolute bottom-2 left-1/2 flex min-h-9 -translate-x-1/2 items-center gap-1.5 rounded-full bg-accent px-4 text-sm font-semibold text-on-accent shadow-lg">
+          <ArrowDown size={14} strokeWidth={1.75} />
           Jump to live
         </button>
       )}

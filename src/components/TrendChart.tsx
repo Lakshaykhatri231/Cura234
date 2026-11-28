@@ -19,7 +19,7 @@ function Tip({ active, payload, names, unit }: { active?: boolean; payload?: { p
   return (
     <div className="glass max-w-64 rounded-2xl px-3 py-2.5 text-base shadow-2xl">
       <p className="label">{p.label}</p>
-      <p className="mono mt-0.5 text-xl font-semibold">
+      <p className="mono mt-0.5 text-base font-semibold">
         {p.b !== undefined ? `${p.a}/${p.b}` : fmtNumber(p.a)} <span className="text-sm font-normal text-ink-2">{unit}</span>
       </p>
       <p className="text-sm text-ink-3">{names.filter(Boolean).join(" / ")}</p>

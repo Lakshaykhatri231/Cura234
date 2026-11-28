@@ -218,27 +218,27 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="relative z-30 px-2 pt-2 md:sticky md:top-0 md:px-4 md:pt-3 print:hidden">
-        <div className="glass mx-auto flex min-h-14 max-w-[1500px] flex-wrap items-center gap-x-3 gap-y-1 rounded-[22px] px-3 py-1.5 shadow-[0_18px_50px_-30px_rgba(0,0,0,0.7)] md:pl-4">
-          <button type="button" onClick={logoTap} className="flex min-h-11 items-center rounded-full pr-1" aria-label="Cura">
-            <Wordmark size={28} />
+        <div className="glass mx-auto flex min-h-12 max-w-[1320px] flex-wrap items-center gap-x-2.5 gap-y-1 rounded-2xl px-2 py-1 shadow-[0_10px_30px_-24px_rgba(0,0,0,0.5)] md:pl-3">
+          <button type="button" onClick={logoTap} className="flex min-h-10 items-center rounded-full pr-1" aria-label="Cura">
+            <Wordmark size={22} />
           </button>
-          <span className="hidden rounded-full border border-saffron/35 px-2 py-0.5 font-mono text-[0.65rem] font-semibold tracking-wider text-saffron xl:inline">PROTOTYPE · SYNTHETIC DATA</span>
-          <nav aria-label="Main" className="flex items-center gap-0.5 rounded-full border border-line bg-bg-2/50 p-1 text-base">
+          <span className="hidden font-mono text-[0.6rem] font-semibold tracking-wider text-saffron xl:inline" title="Prototype with synthetic patients">PROTOTYPE</span>
+          <nav aria-label="Main" className="flex items-center gap-0.5 text-sm">
             {NAV.filter((n) => !n.role || n.role === s.user!.role).map((n) => {
               const active = n.href === "/" ? pathname === "/" : pathname.startsWith(n.href);
               return (
-                <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined} className={`flex min-h-11 items-center rounded-full px-3.5 text-[0.95rem] font-medium transition-colors md:min-h-9 ${active ? "bg-surface-3 text-ink shadow-[inset_0_0_0_1px_var(--line-2)]" : "text-ink-2 hover:text-ink"}`}>
+                <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined} className={`flex min-h-10 items-center rounded-full px-3 font-medium transition-colors md:min-h-8 ${active ? "bg-ink text-bg" : "text-ink-2 hover:bg-surface-2 hover:text-ink"}`}>
                   {n.label}
                 </Link>
               );
             })}
           </nav>
           {patient && (
-            <Link href={s.user.role === "nurse" ? "/nurse" : `/patients/${patient.id}`} className="hidden min-w-0 items-center gap-2.5 rounded-full border border-line py-1 pr-3.5 pl-1 transition-colors hover:border-accent-line sm:flex">
-              <Avatar name={patient.name} size={34} />
+            <Link href={s.user.role === "nurse" ? "/nurse" : `/patients/${patient.id}`} className="hidden min-w-0 items-center gap-2 rounded-full border border-line py-0.5 pr-3 pl-0.5 transition-colors hover:border-accent-line sm:flex">
+              <Avatar name={patient.name} size={28} />
               <span className="min-w-0 leading-tight">
-                <span className="block truncate text-[0.95rem] font-semibold">{patient.name}</span>
-                <span className="mono block text-xs text-ink-3">
+                <span className="block truncate text-sm font-semibold">{patient.name}</span>
+                <span className="mono block text-[0.65rem] text-ink-3">
                   {patient.age} {sexWord(patient.sex)} · {patient.id}
                   {patient.bed ? ` · Bed ${patient.bed}` : ""}
                 </span>
@@ -269,18 +269,17 @@ export function AppShell({ children }: { children: ReactNode }) {
                 Awaiting confirmation · {s.tray.length}
               </Badge>
             )}
-            <Link href="/settings" className="flex min-h-11 items-center gap-2 rounded-full py-1 pr-1 pl-3 text-right leading-tight transition-colors hover:bg-surface-2" aria-label={`Signed in as ${s.user.name}. Open settings.`}>
+            <Link href="/settings" className="flex min-h-10 items-center gap-2 rounded-full py-0.5 pr-0.5 pl-2.5 text-right leading-tight transition-colors hover:bg-surface-2" aria-label={`Signed in as ${s.user.name}. Open settings.`}>
               <span className="hidden sm:block">
-                <span className="block text-sm font-semibold">{s.user.name}</span>
-                <span className="block text-xs text-ink-3">{s.user.unit}</span>
+                <span className="block text-[0.8rem] font-semibold">{s.user.name}</span>
               </span>
-              <Avatar name={s.user.name} size={36} />
+              <Avatar name={s.user.name} size={30} />
             </Link>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1500px] flex-1 px-3 pt-6 pb-80 md:px-6 print:p-0">{children}</main>
+      <main className="mx-auto w-full max-w-[1320px] flex-1 px-3 pt-6 pb-64 md:px-6 print:p-0">{children}</main>
 
       <MicDock />
       {s.trayOpen && <TraySheet />}

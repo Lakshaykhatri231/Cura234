@@ -37,12 +37,12 @@ function dataFor(all: AllData, p: Patient) {
 }
 
 function Alerts({ items }: { items: string[] }) {
-  if (!items.length) return <span className="text-sm text-ink-3">No alerts</span>;
+  if (!items.length) return <span className="text-xs text-ink-3">—</span>;
   return (
     <ul className="flex flex-wrap gap-1.5">
       {items.map((a) => (
-        <li key={a} className="inline-flex items-center gap-1.5 rounded-full border border-danger/40 bg-danger-soft px-2.5 py-0.5 text-sm font-medium text-ink">
-          <AlertTriangle size={13} strokeWidth={2} className="shrink-0 text-danger" />
+        <li key={a} className="inline-flex items-center gap-1 rounded-full bg-danger-soft px-2 py-px text-xs font-medium text-ink">
+          <AlertTriangle size={11} strokeWidth={2} className="shrink-0 text-danger" />
           {a}
         </li>
       ))}
@@ -58,10 +58,10 @@ const STATUS_STYLE: Record<QueueStatus, string> = {
   Waiting: "border-line-2 text-ink-2",
 };
 const STATUS_ICON: Record<QueueStatus, ReactNode> = {
-  Approved: <Check size={14} strokeWidth={2.5} />,
-  "Notes draft": <FileText size={14} strokeWidth={2} />,
-  "In consult": <span className="live-dot size-2 rounded-full bg-on-accent" />,
-  Waiting: <Clock size={14} strokeWidth={2} />,
+  Approved: <Check size={11} strokeWidth={2.5} />,
+  "Notes draft": <FileText size={11} strokeWidth={2} />,
+  "In consult": <span className="live-dot size-1.5 rounded-full bg-on-accent" />,
+  Waiting: <Clock size={11} strokeWidth={2} />,
 };
 
 export function queueStatus(all: AllData, p: Patient, s: { mode: string; patientId: string | null }): QueueStatus {
@@ -70,7 +70,7 @@ export function queueStatus(all: AllData, p: Patient, s: { mode: string; patient
   return todays.some((e) => e.status === "approved") ? "Approved" : todays.some((e) => e.note) ? "Notes draft" : s.mode !== "idle" && s.patientId === p.id ? "In consult" : "Waiting";
 }
 
-const rowBase = "group grid w-full items-center gap-x-5 gap-y-2 rounded-3xl border px-4 py-3.5 text-left transition-all duration-200 hover:-translate-y-px md:px-5";
+const rowBase = "group grid w-full items-center gap-x-5 gap-y-1.5 rounded-xl border px-3 py-2 text-left transition-all duration-200 hover:-translate-y-px md:px-4";
 
 export function OpdQueue({ all, query }: { all: AllData; query: string }) {
   const s = useSession();
@@ -82,8 +82,8 @@ export function OpdQueue({ all, query }: { all: AllData; query: string }) {
   if (!rows.length) return <p className="rounded-3xl border border-dashed border-line-2 p-8 text-ink-2">{query ? "No patient matches that search." : "No patients yet today. Say “Add walk-in patient”."}</p>;
 
   return (
-    <ol className="space-y-2" aria-label="OPD queue">
-      <li aria-hidden className="hidden grid-cols-[3.5rem_minmax(14rem,1.3fr)_1fr_1fr_1.2fr_8.5rem] gap-x-5 px-5 pb-1 lg:grid">
+    <ol className="space-y-1.5" aria-label="OPD queue">
+      <li aria-hidden className="hidden grid-cols-[2.5rem_minmax(14rem,1.3fr)_1fr_1fr_1.2fr_7.5rem] gap-x-5 px-4 pb-1 lg:grid">
         {["Token", "Patient", "Reason today", "Last recorded", "Alerts", "Status"].map((h) => (
           <span key={h} className="label">{h}</span>
         ))}
@@ -96,33 +96,33 @@ export function OpdQueue({ all, query }: { all: AllData; query: string }) {
         const current = s.patientId === p.id;
         return (
           <li key={p.id}>
-            <div className={`${rowBase} grid-cols-[3rem_1fr] lg:grid-cols-[3.5rem_minmax(14rem,1.3fr)_1fr_1fr_1.2fr_8.5rem] ${asking ? "border-amber-line bg-amber-bg" : current ? "border-accent-line bg-accent-soft" : "border-line bg-surface/70 hover:border-line-2"}`}>
-              <span className="mono text-3xl font-semibold tracking-tight text-ink-3 group-hover:text-ink">{String(p.token ?? "—").padStart(2, "0")}</span>
-              <button type="button" className="flex min-h-12 min-w-0 items-center gap-3 text-left" onClick={() => openPatientTouch(p.id)} aria-label={`Open ${p.name}, ${p.age}, ${p.id}`}>
-                <Avatar name={p.name} size={44} />
-                <span className="min-w-0">
-                  <span className="flex items-center gap-1.5 text-xl font-semibold">
+            <div className={`${rowBase} grid-cols-[2.5rem_1fr] lg:grid-cols-[2.5rem_minmax(14rem,1.3fr)_1fr_1fr_1.2fr_7.5rem] ${asking ? "border-amber-line bg-amber-bg" : current ? "border-accent-line bg-accent-soft" : "border-line bg-surface hover:border-line-2"}`}>
+              <span className="mono text-lg font-semibold text-ink-3 group-hover:text-ink">{String(p.token ?? "—").padStart(2, "0")}</span>
+              <button type="button" className="flex min-h-10 min-w-0 items-center gap-2.5 text-left" onClick={() => openPatientTouch(p.id)} aria-label={`Open ${p.name}, ${p.age}, ${p.id}`}>
+                <Avatar name={p.name} size={32} />
+                <span className="min-w-0 leading-tight">
+                  <span className="flex items-center gap-1 font-semibold">
                     <span className="truncate">{p.name}</span>
-                    <ArrowUpRight size={17} strokeWidth={1.75} className="shrink-0 text-ink-3 opacity-0 transition-opacity group-hover:opacity-100" />
+                    <ArrowUpRight size={14} strokeWidth={1.75} className="shrink-0 text-ink-3 opacity-0 transition-opacity group-hover:opacity-100" />
                   </span>
-                  <span className="mono block text-sm text-ink-3">
+                  <span className="mono block text-xs text-ink-3">
                     <span className={asking ? "rounded bg-surface px-1 font-semibold text-ink" : ""}>{p.age}</span> {sexWord(p.sex)} · {p.id}
                   </span>
                   {asking && <span className="label block !text-amber-ink">Which one? Say the age or ID</span>}
                 </span>
               </button>
-              <span className="col-span-2 text-base lg:col-span-1">{p.reason}</span>
+              <span className="col-span-2 text-sm text-ink-2 lg:col-span-1">{p.reason}</span>
               <span className="col-span-2 lg:col-span-1">
                 {past ? (
                   <>
                     <span className="flex flex-wrap gap-1.5">
                       {past.vitals.filter((v) => v.kind === "BP" || v.kind === "Pulse").map((v) => (
-                        <span key={v.kind} className="rounded-lg border border-line-2 px-2 py-0.5 font-mono text-sm">
+                        <span key={v.kind} className="font-mono text-xs">
                           <span className="text-ink-3">{v.kind}</span> <span className="font-semibold">{formatReading(v)}</span>
                         </span>
                       ))}
                     </span>
-                    <span className="mt-0.5 block font-mono text-xs text-ink-3">{fmtDateTime(past.date).split(",")[0]}</span>
+                    <span className="block font-mono text-[0.65rem] text-ink-3">{fmtDateTime(past.date).split(",")[0]}</span>
                   </>
                 ) : (
                   <span className="text-ink-3">—</span>
@@ -132,7 +132,7 @@ export function OpdQueue({ all, query }: { all: AllData; query: string }) {
                 <Alerts items={alertsFor(d)} />
               </span>
               <span className="col-span-2 lg:col-span-1">
-                <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-semibold ${STATUS_STYLE[status]}`}>
+                <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-px text-xs font-semibold ${STATUS_STYLE[status]}`}>
                   {STATUS_ICON[status]}
                   {status}
                 </span>
@@ -163,23 +163,23 @@ export function WardList({ all }: { all: AllData }) {
   const rows = all.patients.filter((p) => p.setting === "ward").sort((a, b) => (a.bed ?? 0) - (b.bed ?? 0));
   return (
     <div>
-      <ol className="space-y-2" aria-label="Ward patients">
+      <ol className="space-y-1.5" aria-label="Ward patients">
         {rows.map((p) => {
           const d = dataFor(all, p);
           const last = [...d.vitals].sort((a, b) => b.at.localeCompare(a.at))[0];
           const due = dueText(last, now);
           return (
             <li key={p.id}>
-              <div className={`${rowBase} grid-cols-[4rem_1fr] lg:grid-cols-[5rem_minmax(14rem,1.2fr)_1.5fr_11rem_1fr] ${s.patientId === p.id ? "border-accent-line bg-accent-soft" : "border-line bg-surface/70 hover:border-line-2"}`}>
+              <div className={`${rowBase} grid-cols-[3rem_1fr] lg:grid-cols-[3.5rem_minmax(14rem,1.2fr)_1.5fr_10rem_1fr] ${s.patientId === p.id ? "border-accent-line bg-accent-soft" : "border-line bg-surface hover:border-line-2"}`}>
                 <span className="flex flex-col">
                   <span className="label">Bed</span>
-                  <span className="mono text-4xl font-semibold tracking-tight">{p.bed}</span>
+                  <span className="mono text-2xl font-semibold">{p.bed}</span>
                 </span>
-                <button type="button" className="flex min-h-12 min-w-0 items-center gap-3 text-left" onClick={() => openPatientTouch(p.id)} aria-label={`Open bed ${p.bed}, ${p.name}`}>
-                  <Avatar name={p.name} size={44} />
-                  <span className="min-w-0">
-                    <span className="block truncate text-xl font-semibold">{p.name}</span>
-                    <span className="mono block text-sm text-ink-3">
+                <button type="button" className="flex min-h-10 min-w-0 items-center gap-2.5 text-left" onClick={() => openPatientTouch(p.id)} aria-label={`Open bed ${p.bed}, ${p.name}`}>
+                  <Avatar name={p.name} size={32} />
+                  <span className="min-w-0 leading-tight">
+                    <span className="block truncate font-semibold">{p.name}</span>
+                    <span className="mono block text-xs text-ink-3">
                       {p.age} {sexWord(p.sex)} · {p.id}
                     </span>
                     <span className="block text-sm text-ink-2">{p.reason}</span>
@@ -190,7 +190,7 @@ export function WardList({ all }: { all: AllData }) {
                     <>
                       <span className="flex flex-wrap gap-1.5">
                         {last.readings.map((r) => (
-                          <span key={r.kind} className="rounded-lg border border-line-2 px-2 py-0.5 font-mono text-sm">
+                          <span key={r.kind} className="font-mono text-xs">
                             <span className="text-ink-3">{r.kind}</span> <span className="font-semibold">{formatReading(r)}</span>
                           </span>
                         ))}
@@ -203,7 +203,7 @@ export function WardList({ all }: { all: AllData }) {
                     <span className="text-ink-3">—</span>
                   )}
                 </span>
-                <span className={`col-span-2 inline-flex w-fit items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-semibold lg:col-span-1 ${due.overdue ? "border-danger/45 bg-danger-soft text-danger" : "border-line-2 text-ink-2"}`}>
+                <span className={`col-span-2 inline-flex w-fit items-center gap-1 rounded-full border px-2 py-px text-xs font-semibold lg:col-span-1 ${due.overdue ? "border-danger/45 bg-danger-soft text-danger" : "border-line-2 text-ink-2"}`}>
                   {due.overdue ? <AlertTriangle size={14} strokeWidth={2} /> : <Clock size={14} strokeWidth={2} />}
                   {due.text}
                 </span>
@@ -215,7 +215,7 @@ export function WardList({ all }: { all: AllData }) {
           );
         })}
       </ol>
-      <p className="mt-4 text-base text-ink-3">Ward 3 has one synthetic patient in this prototype. Other beds are not seeded.</p>
+      <p className="mt-3 text-xs text-ink-3">One synthetic patient in this prototype.</p>
     </div>
   );
 }

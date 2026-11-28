@@ -41,7 +41,7 @@ export default function Nurse() {
     return (
       <div>
         <p className="label mb-1.5">{s.user?.unit ?? "Ward"}</p>
-        <h1 className="mb-5 text-3xl font-semibold md:text-4xl">Ward 3 patients</h1>
+        <h1 className="mb-5 text-2xl font-semibold">Ward 3 patients</h1>
         {all ? <WardList all={all} /> : <p className="label">Loading ward…</p>}
       </div>
     );
@@ -72,7 +72,7 @@ export default function Nurse() {
             <Avatar name={patient.name} size={60} />
             <div className="min-w-0">
               {patient.bed && <p className="label mb-1">Bed {patient.bed}{patient.ward ? ` · ${patient.ward}` : ""}</p>}
-              <h1 className="text-3xl font-semibold md:text-4xl">{patient.name}</h1>
+              <h1 className="text-2xl font-semibold">{patient.name}</h1>
               <p className="mono text-ink-2">
                 {patient.age} {sexWord(patient.sex)} · {patient.id}
               </p>
@@ -94,7 +94,7 @@ export default function Nurse() {
                 <div key={kind} className={`panel relative overflow-hidden p-4 ${flag ? "!border-danger/45" : ""}`}>
                   {flag && <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-danger" />}
                   <dt className="label">{kind}</dt>
-                  <dd className="mono mt-1 text-4xl font-semibold whitespace-nowrap">
+                  <dd className="mono mt-0.5 text-2xl font-semibold whitespace-nowrap">
                     {x?.r ? x.r.value : <span className="text-ink-3">—</span>}
                     {x?.r && <span className="ml-1 text-base font-normal text-ink-3">{x.r.unit}</span>}
                   </dd>
@@ -113,7 +113,7 @@ export default function Nurse() {
         </section>
 
         {(staged || waiting.length > 0) && (
-          <section className="rise rounded-3xl border border-amber-line bg-amber-bg p-5 shadow-[0_0_0_4px_var(--amber-bg),0_20px_50px_-20px_var(--amber-ink)]" aria-live="polite">
+          <section className="rise rounded-2xl border border-amber-line bg-amber-bg p-4" aria-live="polite">
             <h2 className="label flex items-center gap-2 !text-amber-ink">
               <Hourglass size={14} strokeWidth={2} />
               {staged ? "Heard · not saved until you confirm" : "Awaiting confirmation · not saved"}
@@ -123,7 +123,7 @@ export default function Nurse() {
                 {p.readings!.map((r) => (
                   <span key={r.kind} className="rounded-2xl border border-amber-line bg-bg-2/40 px-3.5 py-2">
                     <span className="label block !text-amber-ink">{r.kind}</span>
-                    <span className="mono text-2xl font-semibold">{formatReading(r)}</span>
+                    <span className="mono text-lg font-semibold">{formatReading(r)}</span>
                   </span>
                 ))}
               </div>
@@ -136,12 +136,12 @@ export default function Nurse() {
           </section>
         )}
 
-        <section className="panel p-5">
-          <h2 className="text-xl font-semibold">Record vitals</h2>
+        <section className="panel p-4">
+          <h2 className="text-base font-semibold">Record vitals</h2>
           <p className="mt-1 flex items-start gap-2 text-base text-ink-2">
             <Mic size={16} strokeWidth={1.75} className="mt-1 shrink-0 text-accent" />
             <span>
-              Say <span className="font-semibold text-ink">“Record BP 130 over 85, temperature 99, pulse 82”</span>. Or enter them here; Cura reads them back either way.
+              Say <span className="font-semibold text-ink">“Record BP 130 over 85, pulse 82”</span>, or type below.
             </span>
           </p>
           <form
@@ -166,7 +166,7 @@ export default function Nurse() {
         </section>
 
         <section>
-          <h2 className="mb-2 text-xl font-semibold">Earlier sets</h2>
+          <h2 className="mb-2 text-base font-semibold">Earlier sets</h2>
           <div className="panel overflow-x-auto p-2">
             <table className="mono w-full min-w-[560px] text-base">
               <thead>
@@ -205,9 +205,9 @@ export default function Nurse() {
       </div>
 
       <div className="min-w-0 space-y-6">
-        <section className="panel p-5">
-          <h2 className="text-xl font-semibold">Medicines due today</h2>
-          {!patient.schedule?.length && <p className="mt-3 text-ink-2">No scheduled doses for this patient.</p>}
+        <section className="panel p-4">
+          <h2 className="text-base font-semibold">Medicines due today</h2>
+          {!patient.schedule?.length && <p className="mt-3 text-sm text-ink-3">No doses scheduled.</p>}
           <ul className="mt-3 space-y-2">
             {[...(patient.schedule ?? [])]
               .sort((a, b) => a.time.localeCompare(b.time))
@@ -215,7 +215,7 @@ export default function Nurse() {
                 const done = given.find((g) => g.text.toLowerCase().includes(d.drug.toLowerCase()) && g.text.includes(d.time));
                 return (
                   <li key={d.drug + d.time} className={`flex flex-wrap items-center gap-3 rounded-2xl border p-3 ${done ? "border-ok/35 bg-ok-soft" : "border-line bg-bg-2/50"}`}>
-                    <span className="mono rounded-full border border-line-2 bg-surface px-3 py-1 text-lg font-semibold">{d.time}</span>
+                    <span className="mono rounded-full border border-line-2 bg-surface px-2 py-0.5 text-sm font-semibold">{d.time}</span>
                     <span className="min-w-0 flex-1">
                       <span className="font-semibold">{d.drug}</span> <span className="w-dose">{d.dose}</span>
                     </span>
@@ -238,8 +238,8 @@ export default function Nurse() {
           <p className="mt-3 text-sm text-ink-3">Voice: “Dolo given at 2 pm”.</p>
         </section>
 
-        <section className="panel p-5">
-          <h2 className="flex items-center gap-2 text-xl font-semibold">
+        <section className="panel p-4">
+          <h2 className="flex items-center gap-2 text-base font-semibold">
             <NotebookPen size={19} strokeWidth={1.75} className="text-accent" />
             Observations
           </h2>
@@ -260,7 +260,7 @@ export default function Nurse() {
               Read back note
             </button>
           </form>
-          {!notes.length && <p className="mt-3 text-ink-2">No observations recorded yet.</p>}
+          {!notes.length && <p className="mt-3 text-sm text-ink-3">None yet.</p>}
           <ul className="mt-4 space-y-2 border-l border-line-2 pl-4">
             {notes.map((o) => (
               <li key={o.id} className="relative">

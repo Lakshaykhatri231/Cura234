@@ -37,9 +37,9 @@ function SourceLine({ line, threshold }: { line: TranscriptLine; threshold: numb
 function Stat({ n, label, tone = "accent" }: { n: number | string; label: string; tone?: "accent" | "amber" | "danger" | "ok" }) {
   const c = { accent: "text-accent", amber: "text-amber-ink", danger: "text-danger", ok: "text-ok" }[tone];
   return (
-    <div className="rounded-2xl border border-line bg-bg-2/60 px-3 py-2.5">
-      <p className={`mono text-3xl font-semibold ${c}`}>{n}</p>
-      <p className="mt-0.5 text-sm leading-snug text-ink-2">{label}</p>
+    <div className="border-l border-line pl-3">
+      <p className={`mono text-2xl font-semibold ${c}`}>{n}</p>
+      <p className="text-xs text-ink-3">{label}</p>
     </div>
   );
 }
@@ -89,8 +89,8 @@ export default function Review() {
     const focused = s.focusMedId === m.id && draft;
     const low = m.flags.includes("LOW_CONFIDENCE");
     return (
-      <li key={m.id} className={`grid grid-cols-[2rem_1fr] gap-x-2 border-b border-paper-ink/10 py-4 ${focused ? "rounded-xl bg-[oklch(0.52_0.11_200/0.1)] px-2 ring-1 ring-[oklch(0.52_0.11_200/0.4)]" : ""}`}>
-        <span className="mono pt-1 text-xl font-semibold text-paper-ink/60">{i + 1}.</span>
+      <li key={m.id} className={`grid grid-cols-[1.5rem_1fr] gap-x-2 border-b border-paper-ink/10 py-3 ${focused ? "rounded-xl bg-[oklch(0.52_0.11_200/0.1)] px-2 ring-1 ring-[oklch(0.52_0.11_200/0.4)]" : ""}`}>
+        <span className="mono pt-0.5 text-sm font-semibold text-paper-ink/50">{i + 1}.</span>
         <div className="min-w-0">
           <button
             type="button"
@@ -100,13 +100,13 @@ export default function Review() {
             aria-label={`${m.brand}. Tap to edit by voice or typing.`}
           >
             <span className="flex flex-wrap items-baseline gap-x-2">
-              <span className="text-2xl font-bold tracking-tight">{m.brand}</span>
-              {m.generic && <span className="text-base text-paper-ink/60">{m.generic}</span>}
+              <span className="text-lg font-bold tracking-tight">{m.brand}</span>
+              {m.generic && <span className="text-sm text-paper-ink/55">{m.generic}</span>}
             </span>
-            <span className="block text-xl">
+            <span className="block text-base">
               <MedDose med={m} low={low} />
-              {m.frequency && <span className="ml-3 text-base text-paper-ink/60">{freqWords(m.frequency, "en")}</span>}
-              {m.timing && <span className="ml-3 text-base text-paper-ink/60">{m.timing}</span>}
+              {m.frequency && <span className="ml-2 text-sm text-paper-ink/55">{freqWords(m.frequency, "en")}</span>}
+              {m.timing && <span className="ml-2 text-sm text-paper-ink/55">{m.timing}</span>}
             </span>
             {bilingual && (
               <span lang="hi" className="deva block text-base">
@@ -115,21 +115,21 @@ export default function Review() {
             )}
           </button>
           {/* The decoded dose pattern. Screen only: the printed slip keeps the text above. */}
-          <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 print:hidden">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 print:hidden">
             <FreqGlyph freq={m.frequency} />
             <DurationStrip duration={m.duration} />
           </div>
-          <div className="mt-2 flex flex-wrap items-center gap-1.5 print:hidden">
+          <div className="mt-1.5 flex flex-wrap items-center gap-1 print:hidden">
             <SourceChips source={m.source} onPick={(id) => setShownSource(shownSource === `${m.id}:${id}` ? null : `${m.id}:${id}`)} empty="Dictated in review" />
             {m.flags.map((f) => (
-              <span key={f} className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold ${isRed(f) ? "border-danger/50 bg-danger-soft text-danger" : "border-amber-line bg-amber-bg text-amber-ink"}`}>
+              <span key={f} className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-px text-[0.7rem] font-semibold ${isRed(f) ? "border-danger/50 bg-danger-soft text-danger" : "border-amber-line bg-amber-bg text-amber-ink"}`}>
                 <AlertTriangle size={12} strokeWidth={2} />
                 {FLAG_TEXT[f]}
               </span>
             ))}
             {!m.flags.length && draft && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-ok/40 bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">
-                <Check size={12} strokeWidth={2.5} /> No open checks
+              <span className="inline-flex items-center gap-1 text-[0.7rem] font-semibold text-ok">
+                <Check size={11} strokeWidth={2.5} /> Checked
               </span>
             )}
           </div>
@@ -140,38 +140,38 @@ export default function Review() {
   };
 
   return (
-    <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[1.25fr_1fr]">
+    <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[1.3fr_1fr]">
       <div className="min-w-0">
-        <article data-theme="day" className="rx-paper relative overflow-hidden rounded-3xl bg-paper p-6 text-paper-ink shadow-[0_40px_90px_-40px_rgba(0,0,0,0.85),0_0_0_1px_rgba(0,0,0,0.04)] md:p-9" aria-label="Prescription">
-          <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-[linear-gradient(90deg,oklch(0.52_0.11_200),oklch(0.7_0.16_55))] print:hidden" />
-          <header className="flex flex-wrap items-start justify-between gap-3 border-b-2 border-paper-ink pb-4">
+        <article data-theme="day" className="rx-paper relative overflow-hidden rounded-2xl bg-paper p-5 text-paper-ink shadow-[0_24px_60px_-36px_rgba(20,30,50,0.45),0_0_0_1px_rgba(20,30,50,0.06)] md:p-7" aria-label="Prescription">
+          <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-[linear-gradient(90deg,oklch(0.56_0.1_192),oklch(0.72_0.15_58))] print:hidden" />
+          <header className="flex flex-wrap items-start justify-between gap-3 border-b border-paper-ink/80 pb-3">
             <div>
-              <p className="text-2xl font-bold tracking-tight">{CLINIC.name}</p>
-              <p className="text-base text-paper-ink/60">{CLINIC.line}</p>
+              <p className="text-lg font-bold tracking-tight">{CLINIC.name}</p>
+              <p className="text-xs text-paper-ink/55">{CLINIC.line}</p>
             </div>
-            <div className="text-right text-base">
+            <div className="text-right text-sm">
               <p className="font-semibold">{enc.doctor}</p>
               <p className="mono text-paper-ink/60">{fmtDate(enc.date)}</p>
             </div>
           </header>
-          <p className="mono mt-4 flex flex-wrap items-baseline gap-x-6 text-base">
-            <span className="font-sans text-xl font-semibold">{patient.name}</span>
+          <p className="mono mt-3 flex flex-wrap items-baseline gap-x-5 text-sm">
+            <span className="font-sans text-base font-semibold">{patient.name}</span>
             <span>
               {patient.age} / {sexWord(patient.sex)}
             </span>
             <span className="text-paper-ink/60">{patient.id}</span>
           </p>
-          <p className="mt-2 text-base">
-            <span className="mr-2 font-mono text-xs font-semibold tracking-[0.12em] text-paper-ink/55 uppercase">Diagnosis as stated</span>
+          <p className="mt-1.5 text-sm">
+            <span className="mr-2 font-mono text-[0.65rem] font-semibold tracking-[0.12em] text-paper-ink/50 uppercase">Diagnosis as stated</span>
             {diagnosis.length ? diagnosis.join("; ") : <span className="text-paper-ink/55">Not stated</span>}
           </p>
 
-          <p className="display mt-6 text-6xl leading-none" aria-hidden>
+          <p className="display mt-4 text-4xl leading-none" aria-hidden>
             ℞
           </p>
           {meds.length ? <ol className="border-t border-paper-ink/10">{meds.map(row)}</ol> : <p className="border-y border-paper-ink/10 py-4 text-paper-ink/60">No medicines dictated.</p>}
 
-          <dl className="mt-5 grid gap-y-3 text-lg">
+          <dl className="mt-4 grid gap-y-2 text-sm">
             {!!enc.note?.investigations.length && (
               <div>
                 <dt className="font-mono text-xs font-semibold tracking-[0.12em] text-paper-ink/55 uppercase">Investigations</dt>
@@ -192,41 +192,40 @@ export default function Review() {
             )}
           </dl>
 
-          <footer className="mt-10 flex flex-wrap items-end justify-between gap-4 border-t border-paper-ink/15 pt-4 text-base">
+          <footer className="mt-7 flex flex-wrap items-end justify-between gap-4 border-t border-paper-ink/15 pt-3 text-sm">
             {enc.status === "approved" ? (
-              <p className="flex items-center gap-2 rounded-full bg-[oklch(0.47_0.12_155/0.1)] px-3 py-1 font-semibold text-[oklch(0.42_0.12_155)]">
-                <Lock size={16} strokeWidth={2} />
+              <p className="flex items-center gap-1.5 rounded-full bg-[oklch(0.47_0.12_155/0.1)] px-2.5 py-0.5 text-xs font-semibold text-[oklch(0.42_0.12_155)]">
+                <Lock size={12} strokeWidth={2} />
                 Approved {fmtTime(enc.approvedAt!)} by {enc.approvedBy} · v{enc.version}
               </p>
             ) : enc.status === "revised" ? (
               <p className="font-semibold text-paper-ink/60">Superseded by a newer version · v{enc.version}</p>
             ) : (
-              <p className="flex items-center gap-2 rounded-full bg-[oklch(0.93_0.08_85)] px-3 py-1 font-semibold text-[oklch(0.45_0.12_65)]">
-                <PenLine size={16} strokeWidth={2} />
-                Draft · not approved · v{enc.version}
+              <p className="flex items-center gap-1.5 rounded-full bg-[oklch(0.93_0.08_85)] px-2.5 py-0.5 text-xs font-semibold text-[oklch(0.45_0.12_65)]">
+                <PenLine size={12} strokeWidth={2} />
+                Draft · v{enc.version}
               </p>
             )}
             <p className="text-right">
-              <span className="block h-8 w-48 border-b border-paper-ink" />
+              <span className="block h-6 w-40 border-b border-paper-ink/70" />
               <span className="text-paper-ink/60">{enc.doctor}</span>
             </p>
           </footer>
         </article>
 
         {enc.note && (
-          <details className="panel mt-6 p-5 print:hidden" open={draft}>
-            <summary className="flex min-h-12 items-center gap-2 text-xl font-semibold">
-              <FileText size={20} strokeWidth={1.75} className="text-accent" />
+          <details className="panel mt-4 px-4 py-2 print:hidden" open={draft}>
+            <summary className="flex min-h-10 items-center gap-2 text-sm font-semibold">
+              <FileText size={15} strokeWidth={1.75} className="text-accent" />
               Consultation note
-              <span className="ml-auto hidden text-sm font-normal text-ink-3 sm:inline">every field shows its source line</span>
             </summary>
-            <div className="mt-3">
+            <div className="mt-1">
               <NotePane note={enc.note} onSource={(id) => setShownSource(shownSource === `note:${id}` ? null : `note:${id}`)} />
             </div>
             {shownSource?.startsWith("note:") && line(shownSource.slice(5)) && <SourceLine line={line(shownSource.slice(5))!} threshold={s.settings.threshold} />}
             {!!enc.changeLog?.length && (
-              <div className="mt-3 border-t border-line pt-3 text-base">
-                <h3 className="label mb-1.5">Changes confirmed in review</h3>
+              <div className="mt-2 border-t border-line py-2 text-sm">
+                <h3 className="label mb-1">Changes in review</h3>
                 <ul className="mono space-y-1">
                   {enc.changeLog.map((c) => (
                     <li key={c.at + c.new} className="flex flex-wrap gap-x-2">
@@ -241,54 +240,51 @@ export default function Review() {
         )}
       </div>
 
-      <aside className="min-w-0 space-y-5 print:hidden" aria-label="Review">
-        <div>
-          <p className="label mb-1.5">{draft ? "Step 2 of 2 · review" : enc.status === "approved" ? "Locked record" : "Kept for the record"}</p>
-          <h1 className="text-3xl font-semibold md:text-4xl">{draft ? "Review prescription" : enc.status === "approved" ? "Approved prescription" : "Earlier version"}</h1>
-        </div>
+      <aside className="min-w-0 space-y-4 print:hidden" aria-label="Review">
+        <h1 className="text-2xl font-semibold">{draft ? "Review prescription" : enc.status === "approved" ? "Approved" : "Earlier version"}</h1>
 
         <section className="panel p-4" aria-label="Grounding report">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <Link2 size={18} strokeWidth={1.75} className="text-accent" />
-              Grounding report
+            <h2 className="flex items-center gap-1.5 text-sm font-semibold">
+              <Link2 size={14} strokeWidth={1.75} className="text-accent" />
+              Grounding
             </h2>
-            <span className="rounded-full border border-line-2 px-2.5 py-0.5 font-mono text-xs font-semibold text-ink-2">{engineLabel(engine, enc.engine)}</span>
+            <span className="font-mono text-[0.65rem] text-ink-3">{engineLabel(engine, enc.engine)}</span>
           </div>
           {note ? (
             <div className="mt-3 grid grid-cols-3 gap-2">
-              <Stat n={fields} label="fields cited a transcript line" />
-              <Stat n={note.unclear.length} label="dropped: no supporting line" tone={note.unclear.length ? "amber" : "ok"} />
-              <Stat n={openFlags} label={openFlags === 1 ? "safety check open" : "safety checks open"} tone={redOpen ? "danger" : openFlags ? "amber" : "ok"} />
+              <Stat n={fields} label="cited" />
+              <Stat n={note.unclear.length} label="dropped" tone={note.unclear.length ? "amber" : "ok"} />
+              <Stat n={openFlags} label="flags" tone={redOpen ? "danger" : openFlags ? "amber" : "ok"} />
             </div>
           ) : (
-            <p className="mt-2 text-base text-ink-2">This visit was recorded before Cura, so there is no transcript to ground against.</p>
+            <p className="mt-2 text-sm text-ink-3">No transcript for this visit.</p>
           )}
-          <PipelineStrip state={pipe.state} className="mt-3 pb-1" />
+          <PipelineStrip state={pipe.state} className="mt-3 border-t border-line pt-3 pb-1" />
         </section>
 
         {draft && (
           <>
             <section aria-label="Safety checks">
-              <h2 className="label mb-2 flex items-center gap-2">
-                <ShieldCheck size={14} strokeWidth={2} />
-                Needs a decision · {flagged.length}
+              <h2 className="label mb-2 flex items-center gap-1.5">
+                <ShieldCheck size={12} strokeWidth={2} />
+                To decide · {flagged.length}
               </h2>
               {!flagged.length && (
-                <p className="flex items-center gap-2 rounded-2xl border border-ok/35 bg-ok-soft px-4 py-3 font-medium text-ok">
-                  <Check size={18} strokeWidth={2.5} /> No open checks on any medicine.
+                <p className="flex items-center gap-1.5 rounded-xl bg-ok-soft px-3 py-2 text-sm font-medium text-ok">
+                  <Check size={14} strokeWidth={2.5} /> All medicines checked.
                 </p>
               )}
               <ul className="space-y-2">
                 {flagged.map((m) => {
                   const red = m.flags.some(isRed);
                   return (
-                    <li key={m.id} className={`rounded-2xl border p-4 ${red || m.pendingChange ? "border-danger/40 bg-danger-soft" : "border-amber-line bg-amber-bg"}`}>
-                      <p className="flex items-start gap-3">
-                        <span className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl ${red ? "bg-danger/15 text-danger" : "bg-amber-ink/15 text-amber-ink"}`}>
-                          <AlertTriangle size={18} strokeWidth={1.75} />
+                    <li key={m.id} className={`rounded-xl border p-3 ${red || m.pendingChange ? "border-danger/40 bg-danger-soft" : "border-amber-line bg-amber-bg"}`}>
+                      <p className="flex items-start gap-2.5">
+                        <span className={`mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg ${red ? "bg-danger/15 text-danger" : "bg-amber-ink/15 text-amber-ink"}`}>
+                          <AlertTriangle size={14} strokeWidth={1.75} />
                         </span>
-                        <span className="min-w-0">
+                        <span className="min-w-0 text-sm">
                           <span className="font-semibold">{m.brand}</span> <MedDose med={m} />
                           <span className="mt-1 flex flex-wrap gap-1.5">
                             {m.flags.map((f) => (
@@ -298,19 +294,19 @@ export default function Review() {
                             ))}
                           </span>
                           {m.pendingChange && (
-                            <span className="mono mt-1.5 block text-base font-semibold">
-                              Dictated later: {m[m.pendingChange.field] ?? "—"} → {m.pendingChange.to}
+                            <span className="mono mt-1 block text-sm font-semibold">
+                              Later: {m[m.pendingChange.field] ?? "—"} → {m.pendingChange.to}
                             </span>
                           )}
                         </span>
                       </p>
                       {doctor && (
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          <button type="button" className={red ? btn.primary : btn.secondary} onClick={() => void resolveFlag(m.id)}>
-                            {m.flags.includes("LASA") ? "Answer sound-alike check" : m.pendingChange ? `Read back ${m.pendingChange.to}` : m.flags.includes("MISSING_FREQUENCY") ? "Say the frequency" : "Read back and confirm"}
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          <button type="button" className={`${red ? btn.primary : btn.secondary} !min-h-8 !px-3 !text-xs`} onClick={() => void resolveFlag(m.id)}>
+                            {m.flags.includes("LASA") ? "Answer sound-alike" : m.pendingChange ? `Read back ${m.pendingChange.to}` : m.flags.includes("MISSING_FREQUENCY") ? "Say frequency" : "Read back"}
                           </button>
                           {m.pendingChange && (
-                            <button type="button" className={btn.secondary} onClick={() => void keepOriginal(m.id)}>
+                            <button type="button" className={`${btn.secondary} !min-h-8 !px-3 !text-xs`} onClick={() => void keepOriginal(m.id)}>
                               Keep {m[m.pendingChange.field]}
                             </button>
                           )}
@@ -323,55 +319,45 @@ export default function Review() {
             </section>
 
             <div>
-              <button type="button" className={`${btn.primary} min-h-16 w-full text-xl`} disabled={!doctor || !!block} onClick={() => say("Approve prescription")}>
-                {block ? <Lock size={20} strokeWidth={2} /> : <Check size={22} strokeWidth={2.25} />}
+              <button type="button" className={`${btn.primary} min-h-12 w-full`} disabled={!doctor || !!block} onClick={() => say("Approve prescription")}>
+                {block ? <Lock size={16} strokeWidth={2} /> : <Check size={17} strokeWidth={2.25} />}
                 Approve prescription
               </button>
-              <p className={`mt-2 text-base ${block ? "text-amber-ink" : "text-ink-2"}`} role="status">
-                {!doctor ? "Only a doctor can approve prescriptions." : block ? `${block}.` : "Cura reads back the medicine count and waits for your “Haan”. It never approves on a timeout."}
+              <p className={`mt-1.5 text-center text-xs ${block ? "text-amber-ink" : "text-ink-3"}`} role="status">
+                {!doctor ? "Doctors only." : block ? `${block}.` : "Waits for your “Haan”. Never on a timeout."}
               </p>
-            </div>
-            <div className="rounded-2xl border border-dashed border-line-2 p-4 text-base text-ink-2">
-              <p className="label mb-2">Say, or tap a medicine</p>
-              <div className="flex flex-wrap gap-1.5">
-                {["Change dose to 500 mg", "Add Pantop 40 OD", "Remove Dolo", "Add follow-up after seven days"].map((c) => (
-                  <span key={c} className="rounded-full border border-line-2 px-3 py-1 text-sm text-ink">
-                    “{c}”
-                  </span>
-                ))}
-              </div>
             </div>
           </>
         )}
 
         {enc.status === "approved" && (
           <>
-            <p className="flex items-center gap-3 rounded-2xl border border-ok/35 bg-ok-soft px-4 py-3 font-medium">
-              <Lock size={20} strokeWidth={1.75} className="text-ok" />
-              This record is locked. A change creates version {enc.version + 1}.
+            <p className="flex items-center gap-2 rounded-xl bg-ok-soft px-3 py-2 text-sm font-medium">
+              <Lock size={14} strokeWidth={1.75} className="text-ok" />
+              Locked. Edits create v{enc.version + 1}.
             </p>
             <div className="grid gap-2">
               <button type="button" className={btn.primary} onClick={() => say("Print prescription")}>
-                <Printer size={20} strokeWidth={1.75} />
-                Print prescription
+                <Printer size={16} strokeWidth={1.75} />
+                Print
               </button>
               <button type="button" className={btn.secondary} onClick={() => say("Read in Hindi")}>
-                <Languages size={18} strokeWidth={1.75} />
-                Read patient instructions in Hindi
+                <Languages size={15} strokeWidth={1.75} />
+                Read in Hindi
               </button>
-              <label className="flex min-h-12 items-center gap-3 rounded-2xl border border-line px-4">
-                <input type="checkbox" className="size-5 accent-[var(--accent)]" checked={bilingual} onChange={(e) => setBilingual(e.target.checked)} />
-                Print instructions in Hindi as well
+              <label className="flex min-h-10 items-center gap-2.5 px-1 text-sm text-ink-2">
+                <input type="checkbox" className="size-4 accent-[var(--accent)]" checked={bilingual} onChange={(e) => setBilingual(e.target.checked)} />
+                Hindi on the printout
               </label>
               {doctor && (
                 <button type="button" className={btn.secondary} onClick={() => say("Revise prescription")}>
-                  Revise (creates v{enc.version + 1})
+                  Revise · v{enc.version + 1}
                 </button>
               )}
             </div>
           </>
         )}
-        {enc.status === "revised" && <p className="rounded-2xl border border-line-2 px-4 py-3 text-ink-2">This version was replaced. It is kept unchanged for the record.</p>}
+        {enc.status === "revised" && <p className="rounded-xl border border-line-2 px-3 py-2 text-sm text-ink-3">Replaced. Kept unchanged for the record.</p>}
       </aside>
     </div>
   );

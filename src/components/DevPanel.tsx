@@ -67,7 +67,7 @@ export function DevPanel() {
       </div>
 
       <h3 className="label mt-8 mb-3">What is real in this prototype</h3>
-      <Capabilities compact />
+      <Capabilities />
     </Sheet>
   );
 }

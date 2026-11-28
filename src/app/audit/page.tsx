@@ -45,7 +45,7 @@ export default function Audit() {
     URL.revokeObjectURL(url);
   }
 
-  const select = "field min-h-12 pr-8";
+  const select = "field !min-h-9 pr-8 text-sm";
 
   return (
     <div>
@@ -54,17 +54,17 @@ export default function Audit() {
           <p className="label flex items-center gap-1.5">
             <Lock size={12} strokeWidth={2} /> Append-only · IndexedDB
           </p>
-          <h1 className="mt-1.5 text-4xl font-semibold tracking-[-0.03em]">Audit log</h1>
-          <p className="mt-1 text-ink-2">{seeAll ? "All entries on this device." : "Your entries on this device."} Entries cannot be edited or removed.</p>
+          <h1 className="mt-1 text-2xl font-semibold">Audit log</h1>
+          <p className="text-sm text-ink-3">{seeAll ? "All entries on this device." : "Your entries."} Cannot be edited.</p>
         </div>
         <div className="flex gap-2">
-          <div className="rounded-2xl border border-line bg-surface/70 px-4 py-2">
-            <p className="mono text-2xl font-semibold">{mine.length}</p>
-            <p className="text-sm text-ink-3">entries</p>
+          <div className="border-l border-line pl-3">
+            <p className="mono text-xl font-semibold">{mine.length}</p>
+            <p className="text-xs text-ink-3">entries</p>
           </div>
-          <div className="rounded-2xl border border-line bg-surface/70 px-4 py-2">
-            <p className="mono text-2xl font-semibold text-accent">{mine.length ? Math.round((voice / mine.length) * 100) : 0}%</p>
-            <p className="text-sm text-ink-3">by voice</p>
+          <div className="border-l border-line pl-3">
+            <p className="mono text-xl font-semibold text-accent">{mine.length ? Math.round((voice / mine.length) * 100) : 0}%</p>
+            <p className="text-xs text-ink-3">by voice</p>
           </div>
         </div>
       </div>
@@ -101,7 +101,7 @@ export default function Audit() {
           {shown.map((r) => (
             <li key={r.seq} className="relative grid grid-cols-[56px_1fr] gap-x-3">
               <span className="relative z-10 mt-3 flex h-8 items-center justify-center rounded-full border border-line-2 bg-surface font-mono text-[0.7rem] font-semibold text-ink-3">#{String(r.seq ?? 0).padStart(3, "0")}</span>
-              <div className="grid gap-x-6 gap-y-1.5 rounded-2xl border border-line bg-surface/70 p-3.5 transition-colors hover:border-line-2 md:grid-cols-[10rem_1.2fr_1.4fr_auto] md:items-center">
+              <div className="grid gap-x-6 gap-y-1 rounded-xl border border-line bg-surface px-3 py-2 text-sm transition-colors hover:border-line-2 md:grid-cols-[10rem_1.2fr_1.4fr_auto] md:items-center">
                 <span className="mono text-sm text-ink-2">{fmtDateTime(r.at)}</span>
                 <span className="min-w-0">
                   <span className="block font-semibold">

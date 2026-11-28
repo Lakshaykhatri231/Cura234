@@ -64,13 +64,13 @@ export default function PatientHistory() {
   return (
     <div className="grid gap-x-8 gap-y-8 xl:grid-cols-[1.35fr_1fr]">
       <div className="min-w-0 space-y-6">
-        <section className="panel p-5 md:p-6">
+        <section className="panel p-4">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex min-w-0 items-center gap-4">
               <Avatar name={patient.name} size={64} />
               <div className="min-w-0">
                 <p className="label mb-1">Patient record</p>
-                <h1 className="text-3xl font-semibold md:text-4xl">{patient.name}</h1>
+                <h1 className="text-2xl font-semibold">{patient.name}</h1>
                 <p className="mono mt-0.5 text-ink-2">
                   {patient.age} {sexWord(patient.sex)} · {patient.id}
                   {patient.bed ? ` · ${patient.ward}, Bed ${patient.bed}` : ""}
@@ -137,7 +137,7 @@ export default function PatientHistory() {
               </dd>
             </div>
           </dl>
-          {patient.langPref === "ta" && <p className="mt-3 text-base text-ink-2">Prefers Tamil. Tamil is coming soon, so Cura replies in English for now.</p>}
+          {patient.langPref === "ta" && <p className="mt-2 text-xs text-ink-3">Prefers Tamil (coming soon). Replies in English.</p>}
         </section>
 
         {answer && (
@@ -147,7 +147,7 @@ export default function PatientHistory() {
               <MessageSquareQuote size={14} strokeWidth={2} className="text-accent" />
               You asked · “{answer.question}”
             </p>
-            <p className={`mt-2 text-2xl leading-snug font-semibold md:text-3xl ${answer.found ? "" : "text-ink-2"}`}>{answer.text}</p>
+            <p className={`mt-1 text-lg leading-snug font-semibold md:text-xl ${answer.found ? "" : "text-ink-2"}`}>{answer.text}</p>
             {answer.sources.length > 0 && (
               <div className="mt-4 border-t border-line pt-3">
                 <p className="label mb-2">Sources · {answer.sources.length}</p>
@@ -165,9 +165,9 @@ export default function PatientHistory() {
         )}
 
         {shown && points && (
-          <section className="panel p-5 md:p-6">
+          <section className="panel p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-xl font-semibold">
+              <h2 className="text-base font-semibold">
                 {shown.m.label} <span className="mono text-base font-normal text-ink-3">{shown.m.unit}</span>
               </h2>
               <div className="flex max-w-full gap-0.5 overflow-x-auto rounded-full border border-line bg-bg-2/60 p-1" role="group" aria-label="Choose a measurement">
@@ -181,17 +181,17 @@ export default function PatientHistory() {
             <div className="mt-4">
               <TrendChart points={points} names={shown.m.key === "bp" ? ["Systolic", "Diastolic"] : [shown.m.label]} unit={shown.m.unit} target={shown.m.target} />
             </div>
-            <p className="mt-1 text-sm text-ink-3">Each dot is a recorded value. Hover or tap a dot for its source.</p>
+            <p className="mt-1 text-xs text-ink-3">Tap a dot for its source.</p>
           </section>
         )}
-        {!available.length && <p className="rounded-2xl border border-dashed border-line-2 p-5 text-ink-2">No repeated measurements on record to chart.</p>}
+        {!available.length && <p className="rounded-xl border border-dashed border-line-2 p-4 text-sm text-ink-3">No repeated measurements on record to chart.</p>}
       </div>
 
       <section className="min-w-0" aria-label="Timeline">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
           <div>
             <p className="label mb-1">{timeline.length} entries</p>
-            <h2 className="text-xl font-semibold">Timeline · newest first</h2>
+            <h2 className="text-base font-semibold">Timeline · newest first</h2>
           </div>
           <button type="button" className={`${btn.quiet} text-sm`} onClick={() => s.setSettings({ script: s.settings.script === "deva" ? "roman" : "deva" })}>
             {s.settings.script === "deva" ? "Show Hindi notes as English summary" : "Show Hindi notes in Devanagari"}
@@ -201,7 +201,7 @@ export default function PatientHistory() {
           {timeline.map((item) =>
             item.kind === "report" ? (
               <li key={item.r.id} className="relative grid grid-cols-[40px_1fr] gap-x-3">
-                <span className="relative z-10 flex size-10 items-center justify-center rounded-full border border-saffron/45 bg-surface text-saffron">
+                <span className="relative z-10 flex size-8 items-center justify-center rounded-full border border-saffron/45 bg-surface text-saffron">
                   <FileText size={17} strokeWidth={1.75} />
                 </span>
                 <div className="min-w-0 rounded-2xl border border-line bg-surface/70 p-3.5">
@@ -225,7 +225,7 @@ export default function PatientHistory() {
               </li>
             ) : (
               <li key={item.e.id} className="relative grid grid-cols-[40px_1fr] gap-x-3">
-                <span className={`relative z-10 flex size-10 items-center justify-center rounded-full border bg-surface ${item.e.status === "draft" ? "border-amber-line text-amber-ink" : "border-accent-line text-accent"}`}>
+                <span className={`relative z-10 flex size-8 items-center justify-center rounded-full border bg-surface ${item.e.status === "draft" ? "border-amber-line text-amber-ink" : "border-accent-line text-accent"}`}>
                   <Stethoscope size={17} strokeWidth={1.75} />
                 </span>
                 <div className="min-w-0 rounded-2xl border border-line bg-surface/70 p-3.5">
