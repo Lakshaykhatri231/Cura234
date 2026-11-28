@@ -59,15 +59,30 @@ Features the browser can't do natively (noise suppression, speaker detection, se
 
 > The project hasn't been scaffolded yet. These are the intended commands.
 
+### Run with Docker (one command, no keys needed)
+
 ```bash
 git clone https://github.com/Lakshaykhatri231/Cura.git
 cd Cura
-npm install
-cp .env.example .env.local   # optional: add an LLM API key; without one a simulated LLM is used
-npm run dev
+docker compose up --build
 ```
 
-Open http://localhost:5173 in **Chrome or Edge** and allow microphone access. Speech recognition needs `localhost` or HTTPS.
+Open **http://localhost:3000** in **Chrome or Edge** and allow microphone access.
+
+The app starts and works **without a `.env` file or any API keys**. Note structuring then uses a built-in simulated model, and features that need a key show "key not set". To use a real LLM, copy `.env.example` to `.env`, fill in the values and restart.
+
+### Local development
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+```
+
+Speech recognition needs Chrome or Edge, on `localhost` or HTTPS.
+
+### Environment variables
+
+Every variable is listed with a placeholder in [`.env.example`](.env.example). None are required to start the app.
 
 ## Target impact (3-month pilot)
 
@@ -79,6 +94,10 @@ Open http://localhost:5173 in **Chrome or Edge** and allow microphone access. Sp
 - **≥70%** of pilot doctors and nurses still using Cura weekly after 8 weeks
 
 Pilot scope: 5 hospitals, ~200 doctors, ~300 nurses, ~20,000 patient visits a month.
+
+## Built for
+
+**Build for Bharat, Round 2** (theme: Healthcare access). This is a working voice-first prototype of one core flow, end to end. The full product is built in later rounds.
 
 ## Team workflow
 

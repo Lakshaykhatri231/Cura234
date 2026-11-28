@@ -6,6 +6,41 @@ This is a **hackathon project built by a team of 3 developers, each running thei
 
 ---
 
+## 0. Hackathon context: Build for Bharat, Round 2 (27–30 Nov 2026)
+
+**Deadline: Mon 30 Nov 2026, 11:59 pm IST.** One submission per team, and it can be submitted only once. Theme: **Healthcare access**. Round 2 builds on our Round 1 idea (Cura), and Round 3 / the finale (13 Dec, on campus) continues the same idea, so keep the code extendable.
+
+**The brief:** build a working **voice-first** prototype for India. The main task is done by speaking: something people do today by typing, tapping or filling forms. **One core flow that works end to end. Not a full product.** Judges start the app from our repo, so a broken start means we're out.
+
+### 0.1 Repo requirements (checked by the judges; every Claude must keep these true)
+- [ ] The repo is **public**.
+- [ ] There is a `docker-compose.yml` at the repo root, and **`docker compose up` starts the whole app with one command** from a fresh clone.
+- [ ] The app is exposed on a port in `docker-compose.yml` (we use **`3000:3000`**). Opening `http://localhost:3000` shows **our app's main screen**, not a default server page.
+- [ ] It **starts and shows its main screen with no secret keys and no `.env` file.** Any feature that needs a key shows "key not set" (or uses the simulated fallback) instead of crashing.
+- [ ] `.env.example` lists **every** environment variable with placeholder values. Never commit real keys.
+- [ ] At least ~300 lines of our own code written during the hackathon. A lightly changed starter template fails.
+- [ ] Before submitting, test from a **fresh clone**: `git clone` → `docker compose up --build` → open localhost:3000, with no `.env`.
+
+Because judges open `http://localhost:3000`, the mic works there (browsers allow mic access on localhost). Use Chrome/Edge for the Web Speech API.
+
+### 0.2 Other deliverables (not code, but plan the build around them)
+1. **YouTube demo video:** public or unlisted, **at most 3 minutes**, showing the product working with live voice interaction. Vimeo and Drive links are rejected. → Build the main flow so it demos cleanly in under 3 minutes.
+2. **Pitch deck PDF** (≤30 pages, ≤10 MB; judges read only the text, not the images). It covers:
+   - problem and solution: who has the problem and how Cura solves it
+   - who it is for: users and how many there could be
+   - what it depends on: voice tools, AI models, APIs, plus their cost and availability risks and what happens if they get expensive or stop working
+   - launch plan: how we reach first users and grow
+3. **Live link (optional, small bonus):** a public URL showing the same prototype as the repo. We host it ourselves.
+
+### 0.3 Scope priorities (build in this order, don't skip ahead)
+- **P0, the core flow that must work end to end:** open patient by voice → start consultation → live transcript (English/Hindi/Hinglish) → end consultation → structured note + prescription draft → read-back + "Haan" confirmation → approve and save. Plus Docker, starting with no keys, and a simulated LLM fallback.
+- **P1, strong demo extras:** history Q&A by voice ("How has BP changed over six months?") with a trend chart; nurse vitals by voice with read-back; sound-alike drug flag ("Losar or Lasix?"); dashboard with today's patients.
+- **P2, only if time allows:** offline/sync badges, audit log screen, side-conversation labelling, whisper mode, print view, personal dictionary, regional languages.
+
+If you're unsure whether to build something, ask: "Does it make the 3-minute demo of the P0 flow better?" If not, skip it.
+
+---
+
 ## 1. What we are building
 
 **Cura** is a voice-first clinical assistant for doctors in busy Indian OPDs and nurses in hospital wards. It runs on phones, tablets and clinic PCs. Speaking comes before typing: one large mic button, minimal navigation.
@@ -21,6 +56,7 @@ This is a **hackathon project built by a team of 3 developers, each running thei
 3. An LLM API turns transcripts into structured JSON notes, using **only what was said**
 4. IndexedDB via Dexie for offline storage and the sync queue; Recharts for charts
 5. Anything the browser can't do (noise suppression, speaker detection, server sync) is **simulated**
+6. **Docker Compose** to run it: `docker compose up` serves the built app on port **3000** (required by the hackathon, see section 0.1)
 
 ### Screens
 1. **Patient dashboard**: today's patients, search, latest vitals, alerts
@@ -177,20 +213,32 @@ Build against agreed contracts (shared types, the voice hook API, DB tables) rat
 - Mobile-first layout. It has to work on a phone held in one hand and on a clinic PC.
 - Accessibility: buttons have labels, live regions for transcript and replies, visible focus, large touch targets (the mic is at least 64 px).
 - Every write of clinical data must: be confirmed (where required), be written to IndexedDB, add an audit-log entry and enqueue a sync item.
-- No secrets in code. The LLM key goes in `.env.local` (gitignored); commit only `.env.example`. With no key, the app should fall back to a simulated LLM so the demo still runs offline.
+- No secrets in code. The LLM key goes in `.env.local` (gitignored); commit only `.env.example`. With no key, the app should fall back to a simulated LLM so the demo still runs offline, and show a small "key not set" note where relevant. **Missing env vars must never crash startup** (a judging requirement).
+- When you add a new environment variable, add it to `.env.example` **and** `docker-compose.yml` in the same commit.
 - Speech recognition works only in Chrome/Edge, on `localhost` or HTTPS. Always provide a typed-input fallback that goes through the same command pipeline, for demos and testing.
 
 ## 6. Definition of done (per feature)
 1. The voice path works, and the touch fallback works.
 2. The safety rules in section 2 hold.
 3. The build passes, and there are no console errors on the main flow.
-4. Pulled, rebased and pushed, so `main` is green.
-5. Tell your user in one line what's done and what's left.
+4. It still starts with `docker compose up --build` and no `.env` (check this at least whenever Docker files, dependencies or env vars change).
+5. Pulled, rebased and pushed, so `main` is green.
+6. Tell your user in one line what's done and what's left.
 
 ## 7. Commands
 Fill these in once the project is scaffolded:
 ```bash
 npm install
-npm run dev        # http://localhost:5173 (use Chrome/Edge for the mic)
-npm run build      # must pass before every push
+npm run dev                  # http://localhost:5173 (use Chrome/Edge for the mic)
+npm run build                # must pass before every push
+docker compose up --build    # how the judges run it: http://localhost:3000, no .env needed
 ```
+
+## 8. Final submission checklist (30 Nov, before 11:59 pm IST)
+- [ ] Fresh clone in an empty folder → `docker compose up --build` → localhost:3000 shows Cura, with no `.env`
+- [ ] The P0 voice flow works end to end in Chrome
+- [ ] `.env.example` is complete, and no real keys are anywhere in the git history
+- [ ] README explains how to run it and what the demo flow is
+- [ ] Repo is public
+- [ ] YouTube video (≤3 min, public or unlisted) and pitch deck PDF are ready; optional live link works
+- [ ] One person submits for the whole team. Submit is final, so check everything first.
