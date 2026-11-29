@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe: Cura workspace</title>
+<meta name="description" content="Grey-box wireframe of the Cura workspace shell and the live consultation and prescription screens.">
+<style>
+  html{scroll-padding-bottom:84px} *{box-sizing:border-box} body{margin:0;font:15px/1.5 system-ui,sans-serif;color:#1a1a1a;background:#f2f2f2}
+  .shell{display:grid;grid-template-columns:1fr;min-height:100vh} aside{display:none;background:#fff;border-right:1px solid #ccc;padding:16px}
+  .top{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:#fff;border-bottom:1px solid #ccc}
+  .bottom{position:sticky;bottom:0;display:flex;justify-content:space-around;background:#fff;border-top:1px solid #ccc;padding:6px}
+  .bottom a,aside a{display:block;padding:10px;min-height:44px;color:#1a1a1a}
+  main{padding:16px} .box{background:#d9d9d9;border:1px solid #bbb;padding:12px;min-height:60px;font-size:13px;margin-bottom:12px}
+  .btn{display:inline-block;padding:12px 18px;background:#1a1a1a;color:#fff;text-decoration:none;min-height:44px;border:0}
+  h1{font-family:Georgia,serif;margin:0 0 12px;font-size:1.8rem} h2{font-size:1.1rem;margin:24px 0 8px}
+  .cols{display:grid;gap:12px}
+  @media(min-width:1024px){.shell{grid-template-columns:232px 1fr} aside{display:block} .top,.bottom{display:none} .cols{grid-template-columns:1.4fr 1fr}}
+</style>
+</head>
+<body>
+<a href="#main" style="display:inline-block;padding:12px">Skip to content</a>
+<div class="shell">
+  <aside aria-label="Workspace"><strong>Cura</strong><p>DEMO DATA</p><a href="#">Overview</a><a href="#">Patients</a><a href="#">New consultation</a><hr><p>Dr. Kavya Menon</p><a href="#">Reset demo data</a><a href="#">Back to website</a></aside>
+  <div>
+    <div class="top"><strong>Cura</strong><span>DEMO</span><button class="btn" type="button">Menu</button></div>
+    <main id="main">
+      <h1>Good morning, Dr. Menon</h1>
+      <p>Sunday, 29 November</p>
+      <p><a class="btn" href="#">New consultation</a></p>
+      <div class="box">Search patients (name, ID, condition)</div>
+      <div class="box">Continue: Ramesh Sharma · prescription awaiting approval → Continue</div>
+      <div class="box">4 statistics in one strip (not 4 cards): consultations today · drafts to review · prescriptions approved · patients on record</div>
+      <div class="cols"><div class="box" style="min-height:200px">Recent patients (rows)</div><div class="box" style="min-height:200px">Recent consultations (rows)</div></div>
+
+      <h2>Patients, profile, new consultation</h2>
+      <p><button class="btn" type="button">Add patient</button> <button class="btn" type="button">Start consultation</button></p>
+      <div class="box">Notes review: 8 sections with source labels. <button class="btn" type="button">Generate prescription draft</button></div>
+      <h2>Live consultation layout</h2>
+      <p><button class="btn" type="button">End consultation</button></p>
+      <div class="box">Header: patient name · ID · allergies chip · language EN/HI/Hinglish · Play sample consultation · End consultation</div>
+      <div class="cols"><div class="box" style="min-height:300px">Mic (large) + level thread + timer + Space hint. Transcript lines: [Doctor|Patient tag] text (click to edit)</div><div class="box" style="min-height:300px">Extracted facts (Simulated) grouped: Symptoms, Vitals, Exam, Assessment, Medicines, Tests, Advice, Follow-up. Patient context: allergies, medicines, last vitals.</div></div>
+
+      <h2>Prescription review layout</h2>
+      <p><button class="btn" type="button">Approve & save prescription</button> <button class="btn" type="button">Print</button></p>
+      <div class="cols"><div class="box" style="min-height:300px">Rx sheet with DRAFT watermark. View / Edit toggle. Medicine rows: name · dose · frequency · duration · notes; flags inline (Missing duration, Allergy conflict)</div><div class="box" style="min-height:300px">Validation rail: checks list; acknowledgement checkbox; Approve &amp; save prescription (disabled with reason count)</div></div>
+    </main>
+    <nav class="bottom" aria-label="Workspace mobile"><a href="#">Overview</a><a href="#">Patients</a><a href="#">New</a></nav>
+  </div>
+</div>
+</body>
+</html>

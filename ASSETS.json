@@ -1,0 +1,43 @@
+{
+ "assets": [
+  {
+   "file": "favicon.svg",
+   "role": "favicon and logo mark (a voice thread folding into a page corner)",
+   "source": "drawn in code for this project",
+   "author": "the project",
+   "licence": "MIT (same as the project)",
+   "rights": "owned",
+   "alt": "Cura",
+   "crop": {
+    "phone": "mark only below 360px",
+    "wide": "mark and wordmark"
+   }
+  },
+  {
+   "file": "og.png",
+   "role": "share image",
+   "source": "og.svg drawn in code for this project, rendered to PNG",
+   "author": "the project",
+   "licence": "MIT (same as the project)",
+   "rights": "owned",
+   "alt": "Cura: less time documenting, more time caring",
+   "crop": {
+    "phone": "n/a",
+    "wide": "1200x630"
+   }
+  },
+  {
+   "file": "og.svg",
+   "role": "share image source",
+   "source": "drawn in code for this project",
+   "author": "the project",
+   "licence": "MIT (same as the project)",
+   "rights": "owned",
+   "alt": "Cura: less time documenting, more time caring",
+   "crop": {
+    "phone": "n/a",
+    "wide": "1200x630"
+   }
+  }
+ ]
+}

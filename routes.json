@@ -1,0 +1,204 @@
+{
+ "site": {
+  "name": "Cura",
+  "origin": "http://localhost:4173",
+  "lang": "en-IN"
+ },
+ "routes": [
+  {
+   "id": "home",
+   "path": "/",
+   "parent": null,
+   "template": "landing",
+   "title": "Cura: less time documenting, more time caring",
+   "description": "Cura is a voice-first clinical documentation workspace for Indian doctors: speak in English, Hindi or Hinglish and review structured notes and prescription drafts.",
+   "primaryAction": {
+    "id": "enter",
+    "label": "Enter Cura",
+    "role": "link"
+   },
+   "actions": [
+    {
+     "id": "how",
+     "label": "See how it works"
+    }
+   ],
+   "states": [],
+   "links": [
+    "overview"
+   ],
+   "indexable": true
+  },
+  {
+   "id": "overview",
+   "path": "/app/",
+   "parent": "home",
+   "template": "workspace",
+   "title": "Overview \u00c2\u00b7 Cura",
+   "description": "Today's consultations, drafts awaiting review and recent patients in the Cura demo workspace.",
+   "primaryAction": {
+    "id": "new-consultation",
+    "label": "New consultation",
+    "role": "link"
+   },
+   "actions": [
+    {
+     "id": "search",
+     "label": "Search patients"
+    }
+   ],
+   "states": [],
+   "links": [
+    "patients",
+    "consult-new",
+    "consult-live",
+    "patient"
+   ],
+   "indexable": false
+  },
+  {
+   "id": "patients",
+   "path": "/app/patients/",
+   "parent": "overview",
+   "template": "workspace",
+   "title": "Patients \u00c2\u00b7 Cura",
+   "description": "Search and filter the demo patient directory, or add a patient.",
+   "primaryAction": {
+    "id": "add-patient",
+    "label": "Add patient",
+    "role": "button"
+   },
+   "actions": [],
+   "states": [],
+   "links": [
+    "patient"
+   ],
+   "indexable": false
+  },
+  {
+   "id": "patient",
+   "path": "/app/patients/CUR-1042/",
+   "parent": "patients",
+   "template": "workspace",
+   "title": "Ramesh Sharma \u00c2\u00b7 Cura",
+   "description": "Patient profile with allergies, medicines, vitals, history assistant and timeline.",
+   "primaryAction": {
+    "id": "start-consultation",
+    "label": "Start consultation",
+    "role": "button"
+   },
+   "actions": [],
+   "states": [],
+   "links": [
+    "consult-live",
+    "prescription"
+   ],
+   "indexable": false
+  },
+  {
+   "id": "consult-new",
+   "path": "/app/consultations/new/",
+   "parent": "overview",
+   "template": "workspace",
+   "title": "New consultation \u00c2\u00b7 Cura",
+   "description": "Choose a patient or add a new one, then start the consultation.",
+   "primaryAction": {
+    "id": "start",
+    "label": "Start consultation",
+    "role": "button"
+   },
+   "actions": [],
+   "states": [],
+   "links": [
+    "consult-live"
+   ],
+   "indexable": false
+  },
+  {
+   "id": "consult-live",
+   "path": "/app/consultations/CON-2000/",
+   "parent": "patient",
+   "template": "workspace",
+   "title": "Live consultation \u00c2\u00b7 Cura",
+   "description": "Record the consultation, tag speakers, edit the transcript and watch clinical facts appear.",
+   "primaryAction": {
+    "id": "end",
+    "label": "End consultation",
+    "role": "button"
+   },
+   "actions": [
+    {
+     "id": "demo",
+     "label": "Play sample consultation"
+    }
+   ],
+   "states": [],
+   "links": [
+    "consult-notes"
+   ],
+   "indexable": false
+  },
+  {
+   "id": "consult-notes",
+   "path": "/app/consultations/CON-2001/notes/",
+   "parent": "consult-live",
+   "template": "workspace",
+   "title": "Clinical notes \u00c2\u00b7 Cura",
+   "description": "Review and edit the eight note sections with their sources.",
+   "primaryAction": {
+    "id": "generate-rx",
+    "label": "Generate prescription draft",
+    "role": "button"
+   },
+   "actions": [],
+   "states": [],
+   "links": [
+    "consult-rx"
+   ],
+   "indexable": false
+  },
+  {
+   "id": "consult-rx",
+   "path": "/app/consultations/CON-2001/prescription/",
+   "parent": "consult-notes",
+   "template": "workspace",
+   "title": "Prescription review \u00c2\u00b7 Cura",
+   "description": "Check medicines, allergy flags and missing instructions, then approve the prescription.",
+   "primaryAction": {
+    "id": "approve",
+    "label": "Approve & save prescription",
+    "role": "button"
+   },
+   "actions": [],
+   "states": [],
+   "links": [
+    "prescription"
+   ],
+   "indexable": false
+  },
+  {
+   "id": "prescription",
+   "path": "/app/prescriptions/RX-3001/",
+   "parent": "patient",
+   "template": "workspace",
+   "title": "Prescription \u00c2\u00b7 Cura",
+   "description": "The approved prescription on a printable letterhead.",
+   "primaryAction": {
+    "id": "print",
+    "label": "Print",
+    "role": "button"
+   },
+   "actions": [
+    {
+     "id": "pdf",
+     "label": "Download PDF"
+    }
+   ],
+   "states": [],
+   "links": [
+    "patient"
+   ],
+   "indexable": false
+  }
+ ]
+}

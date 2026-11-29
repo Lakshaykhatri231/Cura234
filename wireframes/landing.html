@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe: Cura homepage</title>
+<meta name="description" content="Grey-box wireframe of the Cura homepage.">
+<style>
+  *{box-sizing:border-box} body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#1a1a1a;background:#f2f2f2}
+  a{color:#1a1a1a} .wrap{padding:0 16px;max-width:1240px;margin:0 auto}
+  header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #ccc;background:#fff}
+  header nav{display:none;gap:16px} .btn{display:inline-block;padding:12px 18px;border:2px solid #1a1a1a;background:#1a1a1a;color:#fff;text-decoration:none;min-height:44px}
+  .btn.ghost{background:none;color:#1a1a1a} section{padding:48px 0;border-bottom:1px dashed #bbb}
+  .box{background:#d9d9d9;border:1px solid #bbb;padding:12px;min-height:80px;font-size:13px}
+  .dark{background:#3a3a3a;color:#fff} .dark .box{background:#555;border-color:#777;color:#fff}
+  .grid{display:grid;gap:16px} h1{font-size:2.4rem;line-height:1.02;margin:0 0 12px;font-family:Georgia,serif} h2{font-family:Georgia,serif;font-size:1.6rem;margin:0 0 16px}
+  .label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#555} .note{font-size:13px;color:#555}
+  @media(min-width:900px){header nav{display:flex} .hero{grid-template-columns:1.1fr 1fr;align-items:center} h1{font-size:3.6rem} .two{grid-template-columns:1fr 2fr} .four{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<a href="#main" class="skip" style="display:inline-block;padding:12px">Skip to content</a>
+<header><strong>Cura</strong><nav aria-label="Sections"><a href="#cap">Capabilities</a><a href="#how">How it works</a><a href="#rec">Records</a><a href="#safe">Safety</a><a href="#about">About</a></nav><a class="btn" href="#">Enter Cura</a></header>
+<main id="main">
+  <section class="wrap grid hero">
+    <div>
+      <h1>Less time documenting. More time caring.</h1>
+      <p>Speak with your patient in English, Hindi or Hinglish. Cura structures the consultation into clinical notes and drafts the prescription. Nothing is saved until you approve it.</p>
+      <p><a class="btn" href="#">Enter Cura</a> <a class="btn ghost" href="#how">See how it works</a></p>
+      <p class="note">No sign-up. Opens a demo workspace with fictional patients.</p>
+    </div>
+    <div class="box dark" style="min-height:360px">STAGE (night): left = Hinglish transcript lines typing with Doctor/Patient tags; voice thread across; right = case paper with fields (Complaint, Duration, Vitals, Assessment, Medicines) filling as phrases lift over. Pause button. Caption: Sample consultation · fictional patient · simulated extraction</div>
+  </section>
+  <section id="cap" class="wrap">
+    <h2>One workspace, from first word to final prescription.</h2>
+    <div class="grid two"><div class="box">Tab list: Voice consultations / History Assistant / Structured notes / Prescription drafts (text for each)</div><div class="box" style="min-height:260px">Preview pane: a slice of the real UI for the selected capability</div></div>
+  </section>
+  <section id="how" class="dark"><div class="wrap">
+    <h2>Four steps. You own the last two.</h2>
+    <div class="grid two"><div class="box">Rail: 1 Speak · 2 Structure · 3 Review · 4 Approve (current step marked)</div><div class="box" style="min-height:320px">Pinned document that changes with scroll (desktop). Phone: four stacked steps.</div></div>
+  </div></section>
+  <section id="rec" class="wrap">
+    <h2>Every visit, one timeline.</h2>
+    <div class="grid two"><div class="box">Body text + search field "Search this sample timeline"</div><div class="box" style="min-height:240px">Timeline rows: date · type · title · source; filtered by search</div></div>
+  </section>
+  <section id="safe" class="wrap">
+    <h2>Cura drafts. You decide.</h2>
+    <div class="grid four"><div class="box">Never invents</div><div class="box">Never completes a prescription for you</div><div class="box">Checks allergies</div><div class="box">Nothing is final without you</div></div>
+    <p class="box" style="min-height:0;margin-top:16px">Honesty note: what is simulated in this demo</p>
+  </section>
+  <section id="about" class="wrap grid two"><h2>Built for the way Indian clinics talk.</h2><p>A consultation in India rarely happens in one language. Symptoms arrive in Hindi, questions in English, medicines by brand name, and the queue outside does not wait.</p></section>
+  <section class="dark"><div class="wrap"><h2>Your next patient is waiting.</h2><a class="btn ghost" style="color:#fff;border-color:#fff" href="#">Enter Cura</a></div></section>
+</main>
+<section class="wrap"><h2>404</h2><p>This page does not exist in Cura.</p><a class="btn" href="#">Go to overview</a></section>
+<footer class="wrap"><p>Cura · A demonstration product with fictional data. Not for clinical use. © 2026</p></footer>
+</body>
+</html>

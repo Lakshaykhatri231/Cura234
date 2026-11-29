@@ -1,0 +1,43 @@
+{
+ "journeys": [
+  {
+   "id": "enter-workspace",
+   "task": "T1",
+   "start": "home",
+   "steps": [
+    {
+     "click": {
+      "role": "link",
+      "name": "Enter Cura"
+     }
+    }
+   ],
+   "expect": [
+    {
+     "url": "/app"
+    },
+    {
+     "text": "Recent patients"
+    }
+   ]
+  },
+  {
+   "id": "find-patient",
+   "task": "T3",
+   "start": "patients",
+   "steps": [
+    {
+     "fill": {
+      "label": "Search patients"
+     },
+     "value": "Fatima"
+    }
+   ],
+   "expect": [
+    {
+     "text": "1 of 8 patients match"
+    }
+   ]
+  }
+ ]
+}
